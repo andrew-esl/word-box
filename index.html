@@ -702,6 +702,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    *     Пул слів для карток і режимів — getActiveWordsPool(). Налаштування лише локальне, як і колишній focusTopic.
    * 29. Слова для режимів: перемикач «Вивчені / Вивчені + нові» (settings.modePool, за замовчуванням усі). Картки йдуть за розкладом і його не беруть.
    *     Нові режими «Склади речення» (ex + context_translation) і «Зайве слово» (слова з іншої теми).
+   * 30. Режим «Знайди помилку»: у колокації (або реченні ex) підмінюється партнер хибним, учень знаходить його й обирає правильний.
+   *     Хибне слово не береться, якщо таке сполучення вже є серед coll словника.
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -1354,7 +1356,17 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 "Не той порядок, спробуйте ще раз":"Не тот порядок, попробуйте ещё раз",
 "Яке слово зайве?":"Какое слово лишнее?",
 "Тема «":"Тема «",
-"Це слово з теми «":"Это слово из темы «"};
+"Це слово з теми «":"Это слово из темы «",
+"Знайди помилку":"Найди ошибку",
+"Виправ колокацію":"Исправь коллокацию",
+"Мало слів із колокаціями для цього режиму":"Мало слов с коллокациями для этого режима",
+"У сполученні є помилка. Торкніться неправильного слова:":"В сочетании есть ошибка. Нажмите на неправильное слово:",
+"Помилку знайдено.":"Ошибка найдена.",
+"Тут все гаразд, шукайте далі":"Здесь всё верно, ищите дальше",
+"Знайди помилку ·":"Найди ошибку ·",
+"Яке слово тут має бути замість «":"Какое слово здесь должно быть вместо «",
+"Помилка була у слові «":"Ошибка была в слове «",
+"»: правильно «":"»: правильно «"};
   const RU_IRREG = {"бути":"быть",
 "ставати":"становиться",
 "починати":"начинать",
@@ -3227,6 +3239,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     copy:       '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     plus:       '<path d="M5 12h14"/><path d="M12 5v14"/>',
     sentence:   '<path d="M3 6h18"/><path d="M3 12h12"/><path d="M3 18h18"/>',
+    collfix:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5v.5"/>',
     oddword:    '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="m14.5 14.5 5 5"/><path d="m19.5 14.5-5 5"/>',
     collocations: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     wordform:   '<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',
@@ -3317,7 +3330,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     { id: 'collocations', name: 'Колокації', desc: 'Слово та його партнери' },
     { id: 'wordform', name: 'Словотвір', desc: 'Потрібна форма слова' },
     { id: 'sentence', name: 'Склади речення', desc: 'Збери за перекладом' },
-    { id: 'oddword', name: 'Зайве слово', desc: 'Що не з цієї теми' }
+    { id: 'oddword', name: 'Зайве слово', desc: 'Що не з цієї теми' },
+    { id: 'collfix', name: 'Знайди помилку', desc: 'Виправ колокацію' }
   ];
 
   let currentTab = 'study';
@@ -3771,6 +3785,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     else if (modeId === 'wordform') runWordFormMode(main, restoredState);
     else if (modeId === 'sentence') runSentenceMode(main);
     else if (modeId === 'oddword') runOddWordMode(main);
+    else if (modeId === 'collfix') runCollFixMode(main);
   }
 
   /* Два рядки наприкінці сесії: зроблене сьогодні помітно одразу, а не лише
@@ -5054,6 +5069,142 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     function onK(e) {
       if (picked !== null && e.key === 'Enter') { e.preventDefault(); next(); }
       else if (picked === null && /^[1-4]$/.test(e.key)) pick(Number(e.key) - 1);
+    }
+    window.addEventListener('keydown', onK);
+    activeSessionCleanup = () => window.removeEventListener('keydown', onK);
+    render();
+  }
+
+  /* =========================================================
+   * РЕЖИМ «ЗНАЙДИ ПОМИЛКУ» (колокації)
+   * Беремо coll слова, у фразі (або в реченні ex, якщо вона там є) міняємо слово-партнера на хибне.
+   * Крок 1: торкнутись неправильного слова. Крок 2: обрати правильне з трьох.
+   * Хибне слово — партнер із чужої колокації з того ж боку від слова картки (make a ↔ do a) або інший прийменник;
+   * сполучення, яке вже є серед колокацій словника, помилкою не вважається.
+   * ========================================================= */
+  const FIX_STOP = new Set(['a', 'an', 'the', "one's", 'your', 'my', 'his', 'her', 'their', 'our', 'someone', 'something', 'somebody', 'one']);
+  const FIX_PREPS = ['in', 'on', 'at', 'of', 'for', 'with', 'from', 'by', 'about', 'into', 'over', 'to'];
+  // Сполучення, які теж природні, тому помилкою їх не показуємо, навіть якщо їх немає у словнику
+  const FIX_OK = new Set(['take a decision', 'take a risk', 'run a risk', 'have a look', 'take a look', 'have a go', 'take a chance', 'have a chance', 'take a break', 'have a break', 'take a rest', 'have a rest', 'make an effort', 'take an effort']);
+  const fixNorm = s => String(s).replace(/[\[\]]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const fixClean = t => String(t).toLowerCase().replace(/[^a-z'’-]/g, '');
+  function fixParse(ph) {
+    const m = String(ph).match(/^(.*?)\[([^\[\]]+)\](.*)$/);
+    if (!m) return null;
+    const split = s => s.trim().split(/\s+/).filter(Boolean);
+    const b = split(m[1]), c = split(m[2]), a = split(m[3]);
+    return b.map(t => ({ t, card: false, side: 'before' }))
+      .concat(c.map(t => ({ t, card: true })))
+      .concat(a.map(t => ({ t, card: false, side: 'after' })));
+  }
+  function buildFixQuestions(targets, allWords, n) {
+    const valid = new Set();
+    const pool = { before: new Set(), after: new Set() };
+    allWords.forEach(w => (w.coll || []).forEach(ph => {
+      valid.add(fixNorm(ph));
+      (fixParse(ph) || []).forEach(x => {
+        const c = fixClean(x.t);
+        if (!x.card && c && !FIX_STOP.has(c) && !FIX_PREPS.includes(c)) pool[x.side].add(c);
+      });
+    }));
+    const out = [];
+    for (const w of targets) {
+      for (const ph of shuffle((w.coll || []).slice())) {
+        const toks = fixParse(ph);
+        if (!toks) continue;
+        const elig = toks.map((x, i) => i).filter(i => !toks[i].card && fixClean(toks[i].t) && !FIX_STOP.has(fixClean(toks[i].t)));
+        if (!elig.length) continue;
+        const e = elig[Math.floor(Math.random() * elig.length)];
+        const orig = fixClean(toks[e].t);
+        const source = FIX_PREPS.includes(orig) ? FIX_PREPS : Array.from(pool[toks[e].side]);
+        const cands = shuffle(source.filter(c => { const k = fixNorm(toks.map((x, i) => i === e ? c : x.t).join(' ')); return c !== orig && !valid.has(k) && !FIX_OK.has(k); }));
+        if (cands.length < 3) continue;
+        const wrong = cands[0];
+        const plain = toks.map(x => x.t).join(' ');
+        let before = [], after = [], punct = '', cap = false;
+        const ex = String(w.ex || '').replace(/[\[\]]/g, '');
+        const mm = ex.match(new RegExp(plain.replace(/[.*+?^${}()|\\]/g, '\\$&') + '([.,;!?]*)', 'i'));
+        if (mm) {
+          before = ex.slice(0, mm.index).split(/\s+/).filter(Boolean);
+          after = ex.slice(mm.index + mm[0].length).split(/\s+/).filter(Boolean);
+          punct = mm[1] || '';
+          cap = /[A-Z]/.test(ex.charAt(mm.index));
+        }
+        const build = (word) => {
+          const ph2 = toks.map((x, i) => i === e ? word : x.t);
+          if (cap) ph2[0] = ph2[0].charAt(0).toUpperCase() + ph2[0].slice(1);
+          if (punct) ph2[ph2.length - 1] += punct;
+          return before.concat(ph2, after);
+        };
+        const rawOrig = toks[e].t.replace(/[.,;!?]+$/, '');
+        out.push({
+          word: w, wrongIdx: before.length + e,
+          tokens: build(wrong), fixed: build(rawOrig),
+          wrong, correct: rawOrig,
+          options: shuffle([rawOrig, cands[1], cands[2]])
+        });
+        break;
+      }
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+  function runCollFixMode(container) {
+    const qs = buildFixQuestions(pickStudyWords(roundSize() * 2, w => w.coll && w.coll.length > 0), state.words, roundSize());
+    if (qs.length === 0) { showToast('Мало слів із колокаціями для цього режиму'); exitToDashboard(); return; }
+    let idx = 0, stage = 1, tried = new Set(), pick = null, missed = false;
+    const res = [];
+    const ph = q => q.tokens.map(t => t).join(' ');
+    function render() {
+      const q = qs[idx];
+      const body = stage === 3
+        ? `<div class="feedback-box ${missed ? 'err' : 'ok'}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><strong style="font-family:var(--font-word);font-size:1.1rem;">${escapeHtml(q.fixed.join(' '))}</strong><div style="font-size:var(--fs-small);margin-top:4px;">Помилка була у слові «${escapeHtml(q.wrong)}»: правильно «${escapeHtml(q.correct)}».</div></div>${speakerBtnHtml(q.fixed.join(' '))}</div>
+           <div class="next-row"><button type="button" class="btn btn-primary" id="bNx">Далі ${icon('arrowRight')}</button></div>`
+        : stage === 2
+          ? `<div class="instruction-text">Яке слово тут має бути замість «${escapeHtml(q.wrong)}»?</div>
+             <div class="options-grid">${q.options.map((o, i) => optionHtml(i, o, '', `data-i="${i}"`, false)).join('')}</div>`
+          : '';
+      container.innerHTML = `
+      <div class="session-header">
+        <button class="btn btn-sm" id="bEx">← До режимів</button>
+        <span class="session-progress">Знайди помилку · ${idx + 1} / ${qs.length}</span>
+      </div>
+      <section class="study-card">
+        <div class="study-meaning">${escapeHtml(q.word.term)} — ${escapeHtml(getPromptText(q.word))}</div>
+        <div class="instruction-text">${stage === 1 ? 'У сполученні є помилка. Торкніться неправильного слова:' : 'Помилку знайдено.'}</div>
+        <div class="sentence-pool">${(stage === 3 ? q.fixed : q.tokens).map((t, i) => `<button type="button" class="word-tile ${stage !== 1 ? (i === q.wrongIdx ? 'picked' : '') : (tried.has(i) ? 'used' : '')}" data-t="${i}" ${stage === 1 ? '' : 'disabled'}>${escapeHtml(t)}</button>`).join('')}</div>
+        ${body}
+      </section>`;
+      container.querySelector('#bEx').addEventListener('click', exitToDashboard);
+      container.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => tap(Number(b.dataset.t))));
+      container.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => choose(Number(b.dataset.i))));
+      const nx = container.querySelector('#bNx'); if (nx) { nx.focus(); nx.addEventListener('click', next); }
+    }
+    function miss() { if (!missed) { missed = true; handleMiniGameResult(qs[idx].word, false); } }
+    function tap(i) {
+      if (stage !== 1 || tried.has(i)) return;
+      const q = qs[idx];
+      if (i === q.wrongIdx) { stage = 2; }
+      else { tried.add(i); miss(); showToast('Тут все гаразд, шукайте далі'); }
+      render();
+    }
+    function choose(i) {
+      if (stage !== 2) return;
+      const q = qs[idx];
+      if (q.options[i] !== q.correct) miss();
+      else if (!missed) handleMiniGameResult(q.word, true);
+      res.push({ word: q.word, ok: !missed });
+      stage = 3;
+      render();
+    }
+    function next() {
+      if (stage !== 3) return;
+      idx++; stage = 1; tried = new Set(); missed = false;
+      if (idx >= qs.length) renderRoundSummary(container, 'collfix', res); else render();
+    }
+    function onK(e) {
+      if (stage === 3 && e.key === 'Enter') { e.preventDefault(); next(); }
+      else if (stage === 2 && /^[1-3]$/.test(e.key)) choose(Number(e.key) - 1);
     }
     window.addEventListener('keydown', onK);
     activeSessionCleanup = () => window.removeEventListener('keydown', onK);
