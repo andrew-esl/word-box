@@ -213,6 +213,16 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .textarea { width: 100%; min-height: 120px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-input); color: var(--text-main); font-size: 0.85rem; font-family: var(--font-mono); resize: vertical; box-sizing: border-box; }
 
 /* ДАШБОРД */
+.pool-tabs { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; background:var(--bg-elevated); padding:4px; border-radius:var(--radius-pill); border:1px solid var(--border); margin-bottom:10px; }
+.pool-tab { min-height:44px; border:none; background:transparent; border-radius:var(--radius-pill); font-family: var(--font-ui); font-weight:600; font-size:var(--fs-action); color:var(--text-muted); cursor:pointer; }
+.pool-tab b { margin-left:6px; }
+.pool-tab[aria-pressed="true"] { background:var(--bg-card); color:var(--text-main); box-shadow:0 1px 3px rgba(0,0,0,0.18); }
+.pool-note { font-size:var(--fs-small); color:var(--text-muted); margin:0 0 14px; }
+.word-tile { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:var(--radius-pill); border:1px solid var(--border); background:var(--bg-card); color:var(--text-main); font:inherit; font-weight:600; cursor:pointer; }
+.word-tile.picked { background:var(--accent); border-color:var(--accent); color:var(--accent-contrast); }
+.word-tile.used { opacity:.3; pointer-events:none; }
+.sentence-slots, .sentence-pool { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; min-height:48px; }
+.sentence-slots { padding:8px; border-radius:var(--radius); border:1px dashed var(--border); }
 .topic-chips-wrap { margin: 2px 0 18px; }
 .topic-chips-label { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:var(--fs-small); font-weight:700; color:var(--text-muted); }
 .topic-chips-label .icon { width:18px; height:18px; }
@@ -690,6 +700,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    *     Кабінет викладача не перекладається. Новий текст для учня додавайте в RU_UI, інакше він лишиться українським.
    * 28. Теми для вивчення: учень вмикає кілька тем чипами на головній (settings.focusTopics; порожньо = усі).
    *     Пул слів для карток і режимів — getActiveWordsPool(). Налаштування лише локальне, як і колишній focusTopic.
+   * 29. Слова для режимів: перемикач «Вивчені / Вивчені + нові» (settings.modePool, за замовчуванням усі). Картки йдуть за розкладом і його не беруть.
+   *     Нові режими «Склади речення» (ex + context_translation) і «Зайве слово» (слова з іншої теми).
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -711,7 +723,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   
   const defaultState = () => ({ 
     words: [], 
-    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', focusTopics: [], choiceDir: 'random', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'full', roundSize: 10 },
+    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', focusTopics: [], modePool: 'all', choiceDir: 'random', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'full', roundSize: 10 },
     stats: { streak: 0, lastStudyDate: '', dailyDate: todayStr(), answersToday: 0, newLearnedToday: 0, blitzBest: 0, days: {} } 
   });
   let state = defaultState();
@@ -1324,7 +1336,25 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 "Нічого не знайдено.":"Ничего не найдено.",
 "Теми":"Темы",
 "Теми для вивчення":"Темы для изучения",
-"Усі · #":"Все · #"};
+"Усі · #":"Все · #",
+"Склади речення":"Составь предложение",
+"Збери за перекладом":"Собери по переводу",
+"Зайве слово":"Лишнее слово",
+"Що не з цієї теми":"Что не из этой темы",
+"Вивчені":"Изученные",
+"Вивчені + нові":"Изученные + новые",
+"Слова для режимів":"Слова для режимов",
+"Режими беруть слова з обраних тем. «Картки» працюють за розкладом.":"Режимы берут слова из выбранных тем. «Карточки» работают по расписанию.",
+"Немає слів із прикладами для цього режиму":"Нет слов с примерами для этого режима",
+"Потрібно щонайменше дві теми, в одній із яких 3 слова":"Нужно минимум две темы, в одной из которых 3 слова",
+"Ще немає вивчених слів: оберіть «Вивчені + нові»":"Ещё нет изученных слов: выберите «Изученные + новые»",
+"Склади речення ·":"Составь предложение ·",
+"Зайве слово ·":"Лишнее слово ·",
+"Складіть англійське речення зі слів:":"Составьте английское предложение из слов:",
+"Не той порядок, спробуйте ще раз":"Не тот порядок, попробуйте ещё раз",
+"Яке слово зайве?":"Какое слово лишнее?",
+"Тема «":"Тема «",
+"Це слово з теми «":"Это слово из темы «"};
   const RU_IRREG = {"бути":"быть",
 "ставати":"становиться",
 "починати":"начинать",
@@ -2797,6 +2827,11 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     const list = focusTopicList();
     return list.length === 0 ? state.words : state.words.filter(w => list.includes(w.src));
   }
+  /* Слова для режимів (крім «Карток», які йдуть за розкладом): обрані теми, і за бажанням лише вже бачені слова. */
+  function modePoolWords() {
+    const pool = getActiveWordsPool();
+    return state.settings.modePool === 'learned' ? pool.filter(w => w.r > 0) : pool;
+  }
   function getWordStatus(word) {
     if (!word.r || word.r === 0) return 'new';
     if (word.iv < 7) return 'learn';
@@ -2901,7 +2936,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   }
 
   function pickStudyWords(count = roundSize(), filterFn = null) {
-    const pool = filterFn ? getActiveWordsPool().filter(filterFn) : getActiveWordsPool().slice();
+    const pool = filterFn ? modePoolWords().filter(filterFn) : modePoolWords().slice();
     const now = Date.now();
     return [...shuffle(pool.filter(w => w.r > 0 && w.due <= now)), ...pool.filter(w => w.r === 0), ...shuffle(pool.filter(w => w.r > 0 && w.due > now))].slice(0, count);
   }
@@ -3191,6 +3226,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     copy:       '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     plus:       '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    sentence:   '<path d="M3 6h18"/><path d="M3 12h12"/><path d="M3 18h18"/>',
+    oddword:    '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="m14.5 14.5 5 5"/><path d="m19.5 14.5-5 5"/>',
     collocations: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     wordform:   '<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',
     pencil:     '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>'
@@ -3278,7 +3315,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     { id: 'crossword', name: 'Кросворд', desc: 'Сітка зі словника' },
     { id: 'anagram', name: 'Анаграма', desc: 'Складання з літер' },
     { id: 'collocations', name: 'Колокації', desc: 'Слово та його партнери' },
-    { id: 'wordform', name: 'Словотвір', desc: 'Потрібна форма слова' }
+    { id: 'wordform', name: 'Словотвір', desc: 'Потрібна форма слова' },
+    { id: 'sentence', name: 'Склади речення', desc: 'Збери за перекладом' },
+    { id: 'oddword', name: 'Зайве слово', desc: 'Що не з цієї теми' }
   ];
 
   let currentTab = 'study';
@@ -3610,6 +3649,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     const counts = { new:0, learn:0, know:0, master:0 };
     pool.forEach(w => counts[getWordStatus(w)]++);
     const total = pool.length || 1;
+    const learnedN = pool.filter(w => w.r > 0).length;
     
     const daysForecast = [];
     const dayNames = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -3681,6 +3721,11 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           <h2 class="card-title">Навчальні режими</h2>
           <span class="pill-badge">${MODES_META.length} форматів</span>
         </div>
+        <div class="pool-tabs" role="group" aria-label="Слова для режимів">
+          <button type="button" class="pool-tab" data-pool="learned" aria-pressed="${state.settings.modePool === 'learned'}">Вивчені<b>${learnedN}</b></button>
+          <button type="button" class="pool-tab" data-pool="all" aria-pressed="${state.settings.modePool !== 'learned'}">Вивчені + нові<b>${pool.length}</b></button>
+        </div>
+        <p class="pool-note">Режими беруть слова з обраних тем. «Картки» працюють за розкладом.</p>
         <div class="modes-grid">
           ${MODES_META.map(m => `<button type="button" class="mode-tile" data-mode="${m.id}"><div class="mode-icon-box">${icon(m.id)}</div><div><div class="mode-title">${m.name}</div><div class="mode-desc">${m.desc}</div></div></button>`).join('')}
         </div>
@@ -3698,7 +3743,19 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     container.querySelector('[data-topic-all]').addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(null); saveLocalStats(); rerender(l); });
     container.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(b.dataset.topic); saveLocalStats(); rerender(l); }));
     container.querySelector('#btnMainReview').addEventListener('click', () => startMode('cards'));
-    container.querySelectorAll('.mode-tile').forEach(btn => btn.addEventListener('click', () => startMode(btn.dataset.mode)));
+    container.querySelectorAll('[data-pool]').forEach(b => b.addEventListener('click', () => {
+      state.settings.modePool = b.dataset.pool === 'learned' ? 'learned' : 'all';
+      saveLocalStats();
+      renderStudyDashboard(container);
+    }));
+    container.querySelectorAll('.mode-tile').forEach(btn => btn.addEventListener('click', () => {
+      const m = btn.dataset.mode;
+      if (m !== 'cards' && m !== 'irregular' && state.settings.modePool === 'learned' && learnedN === 0) {
+        showToast('Ще немає вивчених слів: оберіть «Вивчені + нові»');
+        return;
+      }
+      startMode(m);
+    }));
   }
 
   function startMode(modeId, restoredState = null) {
@@ -3718,6 +3775,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     else if (modeId === 'anagram') runAnagramMode(main, restoredState);
     else if (modeId === 'collocations') runCollocationsMode(main, restoredState);
     else if (modeId === 'wordform') runWordFormMode(main, restoredState);
+    else if (modeId === 'sentence') runSentenceMode(main);
+    else if (modeId === 'oddword') runOddWordMode(main);
   }
 
   /* Два рядки наприкінці сесії: зроблене сьогодні помітно одразу, а не лише
@@ -4861,6 +4920,153 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   }
 
   /* =========================================================
+   * РЕЖИМ «СКЛАДИ РЕЧЕННЯ»
+   * Слова прикладу (ex) перемішано; учень збирає речення за перекладом (context_translation).
+   * Якщо перекладу немає, підказкою служить значення слова. Перша помилка в слові рахується як «Знову».
+   * ========================================================= */
+  function sentenceTokens(ex) {
+    const t = String(ex || '').replace(/[\[\]]/g, '').trim().split(/\s+/).filter(Boolean);
+    return t.length >= 3 && t.length <= 14 ? t : null;
+  }
+  function sentenceMatches(picked, tokens) {
+    return picked.length === tokens.length && picked.every((x, i) => x === tokens[i]);
+  }
+  function sentencePrompt(w) {
+    return w.context_translation ? w.context_translation : `Речення зі словом «${getTestableTerm(w.term)}» — ${getPromptText(w)}`;
+  }
+  function runSentenceMode(container) {
+    const qs = pickStudyWords(roundSize(), w => sentenceTokens(w.ex));
+    if (qs.length === 0) { showToast('Немає слів із прикладами для цього режиму'); exitToDashboard(); return; }
+    let idx = 0, pool = [], picked = [], done = false, missed = false;
+    const res = [];
+    function setup() {
+      const tokens = sentenceTokens(qs[idx].ex);
+      pool = shuffle(tokens.map((t, i) => ({ t, i })));
+      // Якщо випадково лишився правильний порядок, перемішуємо ще раз
+      for (let k = 0; k < 5 && pool.every((p, i) => p.i === i); k++) pool = shuffle(pool);
+      picked = []; done = false; missed = false;
+      render();
+    }
+    function render() {
+      const w = qs[idx];
+      const tokens = sentenceTokens(w.ex);
+      const text = picked.map(pi => pool[pi].t);
+      container.innerHTML = `
+      <div class="session-header">
+        <button class="btn btn-sm" id="bEx">← До режимів</button>
+        <span class="session-progress">Склади речення · ${idx + 1} / ${qs.length}</span>
+      </div>
+      <section class="study-card">
+        <div class="study-meaning">${escapeHtml(sentencePrompt(w))}</div>
+        <div class="instruction-text">Складіть англійське речення зі слів:</div>
+        <div class="sentence-slots">${picked.map((pi, k) => `<button type="button" class="word-tile picked" data-un="${k}" ${done ? 'disabled' : ''}>${escapeHtml(pool[pi].t)}</button>`).join('')}</div>
+        <div class="sentence-pool">${pool.map((p, pi) => `<button type="button" class="word-tile ${picked.includes(pi) ? 'used' : ''}" data-pk="${pi}" ${done ? 'disabled' : ''}>${escapeHtml(p.t)}</button>`).join('')}</div>
+        ${done ? `<div class="feedback-box ${missed ? 'err' : 'ok'}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><strong style="font-family:var(--font-word);font-size:1.1rem;">${escapeHtml(tokens.join(' '))}</strong></div>${speakerBtnHtml(tokens.join(' '))}</div>
+          <div class="next-row"><button type="button" class="btn btn-primary" id="bNx">Далі ${icon('arrowRight')}</button></div>`
+        : `<div style="display:flex;gap:8px;"><button type="button" class="btn" id="bReset">Скинути</button></div>`}
+      </section>`;
+      container.querySelector('#bEx').addEventListener('click', exitToDashboard);
+      container.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => pick(Number(b.dataset.pk))));
+      container.querySelectorAll('[data-un]').forEach(b => b.addEventListener('click', () => { if (!done) { picked.splice(Number(b.dataset.un), 1); render(); } }));
+      const r = container.querySelector('#bReset'); if (r) r.addEventListener('click', () => { picked = []; render(); });
+      const nx = container.querySelector('#bNx'); if (nx) { nx.focus(); nx.addEventListener('click', next); }
+    }
+    function pick(pi) {
+      if (done || picked.includes(pi)) return;
+      picked.push(pi);
+      const w = qs[idx], tokens = sentenceTokens(w.ex);
+      if (picked.length === tokens.length) {
+        if (sentenceMatches(picked.map(p => pool[p].t), tokens)) {
+          done = true;
+          if (!missed) handleMiniGameResult(w, true);
+          res.push({ word: w, ok: !missed });
+        } else {
+          if (!missed) { missed = true; handleMiniGameResult(w, false); }
+          showToast('Не той порядок, спробуйте ще раз');
+          picked = [];
+        }
+      }
+      render();
+    }
+    function next() { if (!done) return; idx++; if (idx >= qs.length) renderRoundSummary(container, 'sentence', res); else setup(); }
+    function onK(e) {
+      if (done && e.key === 'Enter') { e.preventDefault(); next(); }
+      else if (!done && e.key === 'Backspace') { picked.pop(); render(); }
+    }
+    window.addEventListener('keydown', onK);
+    activeSessionCleanup = () => window.removeEventListener('keydown', onK);
+    setup();
+  }
+
+  /* =========================================================
+   * РЕЖИМ «ЗАЙВЕ СЛОВО»
+   * Тема і чотири слова: три з неї, одне з іншої теми. Результат ставимо саме зайвому слову.
+   * ========================================================= */
+  function buildOddQuestions(targets, allWords, n) {
+    const byTopic = {};
+    allWords.forEach(w => { if (w.src) (byTopic[w.src] = byTopic[w.src] || []).push(w); });
+    const out = [];
+    for (const w of targets) {
+      const term = String(w.term).toLowerCase();
+      const topics = Object.keys(byTopic).filter(t => t !== w.src && byTopic[t].filter(x => String(x.term).toLowerCase() !== term).length >= 3);
+      if (topics.length === 0) continue;
+      const topic = topics[Math.floor(Math.random() * topics.length)];
+      const group = shuffle(byTopic[topic].filter(x => String(x.term).toLowerCase() !== term)).slice(0, 3);
+      out.push({ word: w, topic, group, options: shuffle([w].concat(group)) });
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+  function runOddWordMode(container) {
+    const qs = buildOddQuestions(pickStudyWords(roundSize() * 2, w => w.src), state.words, roundSize());
+    if (qs.length === 0) { showToast('Потрібно щонайменше дві теми, в одній із яких 3 слова'); exitToDashboard(); return; }
+    let idx = 0, picked = null;
+    const res = [];
+    function render() {
+      const q = qs[idx];
+      const answered = picked !== null;
+      const ok = answered && q.options[picked].id === q.word.id;
+      container.innerHTML = `
+      <div class="session-header">
+        <button class="btn btn-sm" id="bEx">← До режимів</button>
+        <span class="session-progress">Зайве слово · ${idx + 1} / ${qs.length}</span>
+      </div>
+      <section class="study-card">
+        <div class="instruction-text">Тема «${escapeHtml(q.topic)}». Яке слово зайве?</div>
+        <div class="options-grid">${q.options.map((o, i) => optionHtml(i, getTestableTerm(o.term), answered ? (o.id === q.word.id ? 'correct' : (i === picked ? 'wrong' : '')) : '', `data-i="${i}"`, answered)).join('')}</div>
+        ${answered ? `<div class="feedback-box ${ok ? 'ok' : 'err'}">
+          <div><strong style="font-family:var(--font-word);">${escapeHtml(q.word.term)}</strong> — ${escapeHtml(getPromptText(q.word))}</div>
+          <div style="font-size:var(--fs-small);margin-top:4px;">Це слово з теми «${escapeHtml(q.word.src)}».</div>
+          <div style="font-size:var(--fs-small);margin-top:6px;color:var(--text-muted);">${q.group.map(g => `${escapeHtml(g.term)} — ${escapeHtml(getPromptText(g))}`).join('<br>')}</div></div>
+          <div class="next-row"><button type="button" class="btn btn-primary" id="bNx">Далі ${icon('arrowRight')}</button></div>` : ''}
+      </section>`;
+      container.querySelector('#bEx').addEventListener('click', exitToDashboard);
+      if (!answered) container.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => pick(Number(b.dataset.i))));
+      else { const nx = container.querySelector('#bNx'); if (nx) { nx.focus(); nx.addEventListener('click', next); } }
+    }
+    function pick(i) {
+      if (picked !== null) return;
+      picked = i;
+      const q = qs[idx];
+      const ok = q.options[i].id === q.word.id;
+      handleMiniGameResult(q.word, ok);
+      res.push({ word: q.word, ok });
+      render();
+    }
+    function next() {
+      idx++; picked = null;
+      if (idx >= qs.length) renderRoundSummary(container, 'oddword', res); else render();
+    }
+    function onK(e) {
+      if (picked !== null && e.key === 'Enter') { e.preventDefault(); next(); }
+      else if (picked === null && /^[1-4]$/.test(e.key)) pick(Number(e.key) - 1);
+    }
+    window.addEventListener('keydown', onK);
+    activeSessionCleanup = () => window.removeEventListener('keydown', onK);
+    render();
+  }
+
+  /* =========================================================
    * ТРЕНАЖЕР НЕПРАВИЛЬНИХ ДІЄСЛІВ
    * Окремий від слів і від їхнього розкладу: дієслова однакові для всіх учнів і вшиті в застосунок.
    * Прогрес по кожному дієслову — 5 «коробок» Лейтнера (0..5), локально й у таблиці irregular_progress.
@@ -5191,7 +5397,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * 8. РЕЖИМ БЛІЦ
    * ========================================================= */
   function runBlitzMode(container) {
-    const pool = getActiveWordsPool();
+    const pool = modePoolWords();
     if (pool.length < 2) { showToast('Недостатньо слів для Бліцу'); exitToDashboard(); return; }
     let time = 60; let score = 0; const results = []; let cur = null;
     function next() {
@@ -5269,7 +5475,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   }
   function generateCrosswordPuzzle() {
     const GRID_SIZE = 12;
-    const candidates = shuffle(getActiveWordsPool()).map(w => extractCrosswordEntry(w)).filter(Boolean);
+    const candidates = shuffle(modePoolWords()).map(w => extractCrosswordEntry(w)).filter(Boolean);
     const grid = Array.from({ length: GRID_SIZE }, () => new Array(GRID_SIZE).fill(null));
     const placed = [];
     function canPlace(str, r, c, dir) {
