@@ -46,3 +46,45 @@ test('buildOddQuestions: без іншої теми з 3 словами пита
   const app = await mk(words);
   assert.equal(app.fn('buildOddQuestions')(words, words, 3).length, 0);
 });
+
+// ───────────── «Знайди помилку» ─────────────
+const cw = (i, src, coll, ex) => Object.assign(w(i, src, 0, ex || ''), { term: 'term' + i, coll });
+const COLL = [
+  cw(1, 'A', ['make a [decision]', 'reach a [decision]'], 'We had to make a decision quickly.'),
+  cw(2, 'A', ['take a [risk]', 'run a [risk]']),
+  cw(3, 'A', ['pay [attention] to', 'draw [attention] to']),
+  cw(4, 'B', ['do [homework]', 'finish [homework]']),
+  cw(5, 'B', ['catch a [cold]', 'have a [cold]']),
+  cw(6, 'B', ['depend [on]', 'rely [on]'])
+];
+
+test('buildFixQuestions: помилка — підмінений партнер, слово картки лишається, а правильна відповідь серед варіантів', async () => {
+  const app = await mk(COLL);
+  for (let k = 0; k < 20; k++) {
+    const qs = app.fn('buildFixQuestions')(COLL, COLL, 6);
+    assert.ok(qs.length > 0);
+    for (const q of qs) {
+      assert.equal(q.options.length, 3);
+      assert.ok(q.options.includes(q.correct));
+      assert.notEqual(q.wrong, q.correct);
+      assert.equal(q.tokens.length, q.fixed.length);
+      assert.equal(q.tokens[q.wrongIdx].replace(/[.,;!?]+$/, '').toLowerCase(), q.wrong);
+      assert.equal(q.fixed[q.wrongIdx].replace(/[.,;!?]+$/, '').toLowerCase(), q.correct.toLowerCase());
+      // хибне сполучення не збігається з жодною відомою колокацією
+      const known = new Set(COLL.flatMap(x => x.coll.map(p => p.replace(/[\[\]]/g, '').toLowerCase())));
+      const plainWrong = q.tokens.join(' ').toLowerCase().replace(/[.,;!?]/g, '');
+      assert.equal([...known].some(p => plainWrong.includes(p)), false, plainWrong);
+    }
+  }
+});
+
+test('buildFixQuestions: без достатнього запасу хибних слів питань немає', async () => {
+  const few = [cw(1, 'A', ['make a [decision]'])];
+  const app = await mk(few);
+  assert.equal(app.fn('buildFixQuestions')(few, few, 3).length, 0);
+});
+
+test('Режим «Знайди помилку» є в MODES_META', async () => {
+  const app = await loadApp();
+  assert.ok(app.api.MODES_META.some(m => m.id === 'collfix'));
+});
