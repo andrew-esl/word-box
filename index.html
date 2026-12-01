@@ -3719,7 +3719,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       <section>
         <div class="card-head">
           <h2 class="card-title">Навчальні режими</h2>
-          <span class="pill-badge">${MODES_META.length} форматів</span>
+          <span class="pill-badge">${MODES_META.length + 1} форматів</span>
         </div>
         <div class="pool-tabs" role="group" aria-label="Слова для режимів">
           <button type="button" class="pool-tab" data-pool="learned" aria-pressed="${state.settings.modePool === 'learned'}">Вивчені<b>${learnedN}</b></button>
@@ -3728,12 +3728,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         <p class="pool-note">Режими беруть слова з обраних тем. «Картки» працюють за розкладом.</p>
         <div class="modes-grid">
           ${MODES_META.map(m => `<button type="button" class="mode-tile" data-mode="${m.id}"><div class="mode-icon-box">${icon(m.id)}</div><div><div class="mode-title">${m.name}</div><div class="mode-desc">${m.desc}</div></div></button>`).join('')}
-        </div>
-      </section>
-
-      <section>
-        <div class="card-head"><h2 class="card-title">Окремі тренажери</h2></div>
-        <div class="modes-grid">
           <button type="button" class="mode-tile" data-mode="irregular"><div class="mode-icon-box">${icon('collocations')}</div><div><div class="mode-title">Неправильні дієслова</div><div class="mode-desc">${IRREG.verbs.length} дієслів, три форми</div></div></button>
         </div>
       </section>
