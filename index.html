@@ -213,6 +213,12 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .textarea { width: 100%; min-height: 120px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-input); color: var(--text-main); font-size: 0.85rem; font-family: var(--font-mono); resize: vertical; box-sizing: border-box; }
 
 /* ДАШБОРД */
+.topic-chips-wrap { margin: 2px 0 18px; }
+.topic-chips-label { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:var(--fs-small); font-weight:700; color:var(--text-muted); }
+.topic-chips-label .icon { width:18px; height:18px; }
+.topic-chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.topic-chips::-webkit-scrollbar { display:none; }
+.topic-chips .filter-chip { flex:0 0 auto; margin-bottom:0; white-space:nowrap; }
 .topic-focus-bar { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 44px; margin-bottom: 18px; margin-top: 2px; background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border); font-size: var(--fs-body); }
 .topic-focus-bar .icon { width: 18px; height: 18px; color: var(--text-muted); flex-shrink: 0; }
 .topic-focus-select { flex: 1; min-width: 0; padding: 6px 0; background: transparent; border: none; font-family: var(--font-ui); font-size: var(--fs-body); font-weight: 600; color: var(--text-main); cursor: pointer; }
@@ -682,6 +688,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    *     Нема таблиці — усі україномовні, помилка лише в консолі.
    * 27. Російський інтерфейс: словник RU_UI (ключ — український рядок) + ruTr() + MutationObserver, лише коли lang === 'ru'.
    *     Кабінет викладача не перекладається. Новий текст для учня додавайте в RU_UI, інакше він лишиться українським.
+   * 28. Теми для вивчення: учень вмикає кілька тем чипами на головній (settings.focusTopics; порожньо = усі).
+   *     Пул слів для карток і режимів — getActiveWordsPool(). Налаштування лише локальне, як і колишній focusTopic.
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -703,7 +711,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   
   const defaultState = () => ({ 
     words: [], 
-    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', choiceDir: 'random', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'full', roundSize: 10 },
+    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', focusTopics: [], choiceDir: 'random', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'full', roundSize: 10 },
     stats: { streak: 0, lastStudyDate: '', dailyDate: todayStr(), answersToday: 0, newLearnedToday: 0, blitzBest: 0, days: {} } 
   });
   let state = defaultState();
@@ -1313,7 +1321,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 "Кабінет":"Кабинет",
 "# літ.":"# букв",
 "Вивчено слів":"Выучено слов",
-"Нічого не знайдено.":"Ничего не найдено."};
+"Нічого не знайдено.":"Ничего не найдено.",
+"Теми":"Темы",
+"Теми для вивчення":"Темы для изучения",
+"Усі · #":"Все · #"};
   const RU_IRREG = {"бути":"быть",
 "ставати":"становиться",
 "починати":"начинать",
@@ -2762,10 +2773,29 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   }
 
   const DAY_MS = 86400000; const MIN_MS = 60000;
+  /* Обрані теми. Порожній список — усі теми разом. Старе налаштування focusTopic (одна тема) переходить у список. */
+  function focusTopicList() {
+    const s = state.settings;
+    if (!Array.isArray(s.focusTopics)) s.focusTopics = (s.focusTopic && s.focusTopic !== 'all') ? [s.focusTopic] : [];
+    const have = new Set(state.words.map(w => w.src).filter(Boolean));
+    const list = s.focusTopics.filter(t => have.has(t));
+    if (list.length !== s.focusTopics.length) s.focusTopics = list;
+    return list;
+  }
+  function toggleFocusTopic(topic) {
+    const all = Array.from(new Set(state.words.map(w => w.src).filter(Boolean)));
+    let list = focusTopicList().slice();
+    if (topic === null) list = [];
+    else if (list.includes(topic)) list = list.filter(t => t !== topic);
+    else list.push(topic);
+    if (list.length >= all.length) list = [];   // обрано все — це те саме, що «Усі»
+    state.settings.focusTopics = list;
+    state.settings.focusTopic = list.length === 1 ? list[0] : 'all';
+    return list;
+  }
   function getActiveWordsPool() {
-    return (!state.settings.focusTopic || state.settings.focusTopic === 'all')
-      ? state.words
-      : state.words.filter(w => w.src === state.settings.focusTopic);
+    const list = focusTopicList();
+    return list.length === 0 ? state.words : state.words.filter(w => list.includes(w.src));
   }
   function getWordStatus(word) {
     if (!word.r || word.r === 0) return 'new';
@@ -3574,10 +3604,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       return;
     }
     const availableTopics = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
-    if (state.settings.focusTopic !== 'all' && !availableTopics.includes(state.settings.focusTopic)) {
-      state.settings.focusTopic = 'all';
-    }
-    const currentFocus = state.settings.focusTopic || 'all';
+    const focusList = focusTopicList();
     const pool = getActiveWordsPool();
     const queues = getDueAndNewQueues();
     const counts = { new:0, learn:0, know:0, master:0 };
@@ -3601,13 +3628,12 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         <h2 class="greeting-title">Hello${userGreetingName() ? ', ' + escapeHtml(userGreetingName()) : ''}</h2>
         <p class="greeting-sub">${escapeHtml(sessionInvite())}</p>
       </div>
-      <div class="topic-focus-bar">
-        ${icon('folder')}
-        <label for="selDashboardTopic" class="visually-hidden">Фокус на темі</label>
-        <select id="selDashboardTopic" class="topic-focus-select">
-          <option value="all" ${currentFocus === 'all' ? 'selected' : ''}>Усі теми разом (${state.words.length} ${ukPlural(state.words.length, 'слово', 'слова', 'слів')})</option>
-          ${availableTopics.map(t => { const n = state.words.filter(w => w.src === t).length; return `<option value="${escapeHtml(t)}" ${currentFocus === t ? 'selected' : ''}>${escapeHtml(t)} (${n} ${ukPlural(n, 'слово', 'слова', 'слів')})</option>`; }).join('')}
-        </select>
+      <div class="topic-chips-wrap">
+        <div class="topic-chips-label">${icon('folder')}<span>Теми</span></div>
+        <div class="topic-chips" role="group" aria-label="Теми для вивчення">
+          <button type="button" class="filter-chip" data-topic-all aria-pressed="${focusList.length === 0}">Усі · ${state.words.length}</button>
+          ${availableTopics.map(t => { const n = state.words.filter(w => w.src === t).length; return `<button type="button" class="filter-chip" data-topic="${escapeHtml(t)}" aria-pressed="${focusList.includes(t)}">${escapeHtml(t)} · ${n}</button>`; }).join('')}
+        </div>
       </div>
 
       <section class="panel-card" style="margin-bottom:16px;">
@@ -3667,11 +3693,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
       </section>
     `;
-    container.querySelector('#selDashboardTopic').addEventListener('change', e => {
-      state.settings.focusTopic = e.target.value;
-      saveLocalStats();
-      renderStudyDashboard(container);
-    });
+    const chipScroll = () => { const el = container.querySelector('.topic-chips'); return el ? el.scrollLeft : 0; };
+    const rerender = (left) => { renderStudyDashboard(container); const el = container.querySelector('.topic-chips'); if (el) el.scrollLeft = left; };
+    container.querySelector('[data-topic-all]').addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(null); saveLocalStats(); rerender(l); });
+    container.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(b.dataset.topic); saveLocalStats(); rerender(l); }));
     container.querySelector('#btnMainReview').addEventListener('click', () => startMode('cards'));
     container.querySelectorAll('.mode-tile').forEach(btn => btn.addEventListener('click', () => startMode(btn.dataset.mode)));
   }
@@ -5885,6 +5910,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         savePendingProgress();
 
         state.words = state.words.filter(w => w.src !== deletedTopic);
+        if (Array.isArray(state.settings.focusTopics)) state.settings.focusTopics = state.settings.focusTopics.filter(t => t !== deletedTopic);
         if (state.settings.focusTopic === deletedTopic) {
           state.settings.focusTopic = 'all';
         }
