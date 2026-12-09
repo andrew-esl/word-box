@@ -24,7 +24,7 @@ create policy "Users can delete own cards"
 
 -- Учень може додавати слова собі (наприклад, згенеровані ШІ). Лише з власною поштою:
 -- чужому учню додати слова неможливо. Якщо слова додаєш лише ти, закоментуй блок і запусти:
---   drop policy if exists "Users can insert own cards" on public.cards;
+--   (застаріло: див. 007_teacher_only_inserts.sql)
 drop policy if exists "Users can insert own cards" on public.cards;
 create policy "Users can insert own cards"
   on public.cards for insert
