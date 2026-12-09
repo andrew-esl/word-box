@@ -28,3 +28,9 @@ test('SQL 007 прибирає політику вставки для учнів
   const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', '007_teacher_only_inserts.sql'), 'utf8');
   assert.match(sql, /drop policy if exists "Users can insert own cards"/);
 });
+
+test('Видалення теми в учня є в кабінеті викладача, але лише для викладача', async () => {
+  const app = await loadApp();
+  assert.match(HTML, /id="btnTDelTopic"/);
+  assert.match(HTML, /async function teacherDeleteTopic\(email, topic\) \{\s*if \(!isTeacherUser\(\)/);
+});

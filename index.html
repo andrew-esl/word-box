@@ -705,7 +705,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * 30. Режим «Знайди помилку»: у колокації (або реченні ex) підмінюється партнер хибним, учень знаходить його й обирає правильний.
    *     Хибне слово не береться, якщо таке сполучення вже є серед coll словника.
    * 31. Слова додає лише викладач: учень не бачить «Додати з коду» / «+ Слово», insertWordsBatchForEmail його не пропускає, а supabase/007 прибирає політику вставки для учнів.
-   *     Масове видалення теми з вкладки «Мої слова» прибрано (видалення окремого слова лишилось).
+   *     Масове видалення теми з вкладки «Мої слова» (учень) прибрано; повне видалення теми в учня тепер є лише в кабінеті викладача.
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -1930,6 +1930,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         <option value="all">Усі теми (${st.total})</option>
         ${topics.map(t => `<option value="${escapeHtml(t)}" ${teacher.topic === t ? 'selected' : ''}>${escapeHtml(t)} (${st.words.filter(w => w.src === t).length})</option>`).join('')}
       </select>
+      ${teacher.topic !== 'all' && st.words.some(w => w.src === teacher.topic) ? `<button type="button" class="btn btn-danger btn-sm" id="btnTDelTopic" style="margin-bottom:12px;">🗑 Видалити тему «${escapeHtml(teacher.topic)}» (${st.words.filter(w => w.src === teacher.topic).length})</button>` : ''}
       ${shown.length === 0 ? '<section class="study-card">Нічого не знайдено.</section>' : ''}
       ${shown.map(w => `
         <div class="word-item" data-status="${getWordStatus(w)}">
@@ -1999,6 +2000,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     if (send) send.addEventListener('click', () => teacherSubmitWords(email));
     view.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => teacherEditWord(b.dataset.edit)));
     view.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => teacherDeleteWord(b.dataset.del)));
+    const delTopic = view.querySelector('#btnTDelTopic');
+    if (delTopic) delTopic.addEventListener('click', () => teacherDeleteTopic(email, teacher.topic));
   }
 
   /* Копіювання: спершу сучасний буфер обміну, потім запасний шлях для старих браузерів.
@@ -2133,6 +2136,21 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     if (!w) return;
     // Форма та сама, що й в учня: редагується лише текст, прогрес не чіпається
     openWordFormModal(w, () => renderTeacherPanel());
+  }
+
+  /* Повністю видалити тему в учня: усі її слова разом з прогресом. Лише викладач (політика "Teacher deletes all cards"). */
+  async function teacherDeleteTopic(email, topic) {
+    if (!isTeacherUser() || !topic || topic === 'all') return;
+    const owner = String(email || '').toLowerCase();
+    const n = teacher.rows.filter(w => String(w.userEmail || '').toLowerCase() === owner && w.src === topic).length;
+    if (!n) return;
+    if (!confirm(`Видалити тему «${topic}» в учня ${studentLabel(owner)}: ${n} ${ukPlural(n, 'слово', 'слова', 'слів')}? Прогрес за цими словами зникне, це не можна скасувати.`)) return;
+    const { error } = await sbClient.from('cards').delete().eq('user_email', owner).eq('src', topic);
+    if (error) { alert('Не вдалося видалити тему: ' + (error.message || '')); return; }
+    teacher.rows = teacher.rows.filter(w => !(String(w.userEmail || '').toLowerCase() === owner && w.src === topic));
+    teacher.topic = 'all';
+    renderTeacherPanel();
+    showToast(`Тему «${topic}» видалено`);
   }
 
   async function teacherDeleteWord(dbId) {
