@@ -93,6 +93,7 @@ test('Редагування: updateWordInCloud повертає true при у�
 // ───────────── Email викладача ─────────────
 test('Email: імпорт нормалізує регістр і пробіли', async () => {
   const app = await loadApp();
+  app.api.currentUser = { email: 'andreyantonov2@gmail.com' };
   await app.fn('insertWordsBatchForEmail')('  Alina@Gmail.COM ', [{ term: 'bonjour', uk: 'привіт' }]);
   assert.equal(app.db.rows[0].user_email, 'alina@gmail.com');
 });
@@ -179,6 +180,7 @@ test('Імпорт: заборона RLS перетворюється на зр�
 
 test('Імпорт: повідомляє, скільки карток пропущено (без term або без перекладу)', async () => {
   const app = await loadApp();
+  app.api.currentUser = { email: 'andreyantonov2@gmail.com' };
   const inserted = await app.fn('insertWordsBatchForEmail')('a@b.com', [
     { term: 'ok', uk: 'гаразд' }, { term: 'без-перекладу' }, { uk: 'без term' }
   ]);

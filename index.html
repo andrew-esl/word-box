@@ -704,6 +704,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    *     Нові режими «Склади речення» (ex + context_translation) і «Зайве слово» (слова з іншої теми).
    * 30. Режим «Знайди помилку»: у колокації (або реченні ex) підмінюється партнер хибним, учень знаходить його й обирає правильний.
    *     Хибне слово не береться, якщо таке сполучення вже є серед coll словника.
+   * 31. Слова додає лише викладач: учень не бачить «Додати з коду» / «+ Слово», insertWordsBatchForEmail його не пропускає, а supabase/007 прибирає політику вставки для учнів.
+   *     Масове видалення теми з вкладки «Мої слова» прибрано (видалення окремого слова лишилось).
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -914,11 +916,17 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     return parsed;
   }
 
+  /* Додавати слова в базу може лише викладач (себе чи учням). Учень отримує слова тільки від викладача; на рівні бази це закрито в supabase/007. */
+  function isTeacherUser() {
+    return Boolean(currentUser && String(currentUser.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
+  }
+
   function isValidEmail(s) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim());
   }
 
   async function insertWordsBatchForEmail(email, wordsArray) {
+    if (!isTeacherUser()) throw new Error('Слова додає лише викладач.');
     // Supabase зберігає email малими літерами. Без нормалізації учень не побачить слова.
     const owner = String(email || '').trim().toLowerCase();
     const recordsToInsert = wordsArray.map(w => {
@@ -3646,14 +3654,14 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       container.innerHTML = `
         <section class="study-card empty-state">
           <h2 class="empty-title">Ваша скринька слів порожня</h2>
-          <p class="empty-desc">Додайте слова з коду викладача або створіть першу картку власноруч.</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <p class="empty-desc">${isTeacherUser() ? 'Додайте слова з коду або створіть першу картку власноруч.' : 'Слова додає ваш викладач. Щойно вони з’являться, тут можна буде вчитися.'}</p>
+          ${isTeacherUser() ? `<div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button type="button" class="btn btn-primary" id="btnEmptyAddCode">Додати з коду</button>
             <button type="button" class="btn" id="btnEmptyAddWord">+ Слово</button>
-          </div>
+          </div>` : ''}
         </section>`;
-      container.querySelector('#btnEmptyAddCode').addEventListener('click', openAddCodeModal);
-      container.querySelector('#btnEmptyAddWord').addEventListener('click', () => openWordFormModal());
+      const ec = container.querySelector('#btnEmptyAddCode'); if (ec) ec.addEventListener('click', openAddCodeModal);
+      const ew = container.querySelector('#btnEmptyAddWord'); if (ew) ew.addEventListener('click', () => openWordFormModal());
       return;
     }
     const availableTopics = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
@@ -6129,13 +6137,11 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   let confirmingDeleteWordId = null;
   const expandedWordIds = new Set(); // у компактному вигляді: слова, розгорнуті дотиком
   function compactView() { return !!(state.settings && state.settings.wordsView === 'compact'); }
-  let confirmingTopicDelete = false;
 
   function renderWordsTab(container) {
     const sources = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
     if (wordFilterSrc !== 'all' && !sources.includes(wordFilterSrc)) {
       wordFilterSrc = 'all';
-      confirmingTopicDelete = false;
     }
     const posOrder = POS_GROUPS.map(g => g.id).concat('autre');
     // Скидаємо вибір лише тоді, коли такої частини мови не лишилось у СЛОВНИКУ взагалі
@@ -6170,8 +6176,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     }
 
     const conjCount = conjTrainerCandidates(currentFilters()).length;
-    const canBulkDeleteTopic = (wordFilterSrc !== 'all');
-    const topicWordCount = canBulkDeleteTopic ? state.words.filter(w => w.src === wordFilterSrc).length : 0;
 
     container.innerHTML = `
       <section class="panel-card">
@@ -6183,21 +6187,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           </div>
         </div>
         <div class="words-toolbar">
-          <button type="button" class="btn btn-primary" id="btnAddCode">Додати з коду</button>
-          <button type="button" class="btn" id="btnAddSingle">+ Слово</button>
+          ${isTeacherUser() ? `<button type="button" class="btn btn-primary" id="btnAddCode">Додати з коду</button>
+          <button type="button" class="btn" id="btnAddSingle">+ Слово</button>` : ''}
           ${`<button type="button" class="btn" id="btnConjTrainer" ${conjCount ? '' : 'disabled'} title="${conjCount ? '' : 'У цих дієсловах ще немає відмінювання'}">Тренажер відмінювання · ${conjCount}</button>`}
-          ${canBulkDeleteTopic ? `
-            ${!confirmingTopicDelete ? `
-              <button type="button" class="btn btn-danger btn-sm" id="btnAskDeleteTopic" style="margin-left:auto;">
-                🗑 Видалити тему «${escapeHtml(wordFilterSrc)}» (${topicWordCount})
-              </button>
-            ` : `
-              <span class="inline-confirm" style="margin-left:auto;">
-                <button type="button" class="btn btn-sm btn-danger" id="btnConfirmDeleteTopic">Точно видалити всі ${topicWordCount} сл.?</button>
-                <button type="button" class="btn btn-sm" id="btnCancelDeleteTopic">Скасувати</button>
-              </span>
-            `}
-          ` : ''}
         </div>
         <div class="filters-bar">
           <input type="search" id="inpWordSearch" class="input f-search" style="margin-bottom:0;" placeholder="Пошук виразу або перекладу…" value="${escapeHtml(wordSearchQuery)}">
@@ -6208,71 +6200,13 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         <div id="wordsListContainer" class="word-list"></div>
       </section>`;
       
-    container.querySelector('#btnAddCode').addEventListener('click', openAddCodeModal);
-    container.querySelector('#btnAddSingle').addEventListener('click', () => openWordFormModal());
+    const addCodeBtn = container.querySelector('#btnAddCode'); if (addCodeBtn) addCodeBtn.addEventListener('click', openAddCodeModal);
+    const addOneBtn = container.querySelector('#btnAddSingle'); if (addOneBtn) addOneBtn.addEventListener('click', () => openWordFormModal());
     const conjBtn = container.querySelector('#btnConjTrainer');
     if (conjBtn) conjBtn.addEventListener('click', () => {
       const words = conjTrainerCandidates(currentFilters());
       if (words.length) runConjTrainer(container, words, wordFilterSrc === 'all' ? 'усі теми' : 'тема «' + wordFilterSrc + '»');
     });
-
-    const askTopicBtn = container.querySelector('#btnAskDeleteTopic');
-    if (askTopicBtn) {
-      askTopicBtn.addEventListener('click', () => {
-        confirmingTopicDelete = true;
-        renderWordsTab(container);
-      });
-    }
-    const cancelTopicBtn = container.querySelector('#btnCancelDeleteTopic');
-    if (cancelTopicBtn) {
-      cancelTopicBtn.addEventListener('click', () => {
-        confirmingTopicDelete = false;
-        renderWordsTab(container);
-      });
-    }
-    const confirmTopicBtn = container.querySelector('#btnConfirmDeleteTopic');
-    if (confirmTopicBtn) {
-      confirmTopicBtn.addEventListener('click', async () => {
-        const deletedTopic = wordFilterSrc;
-        const toDelete = state.words.filter(w => w.src === deletedTopic);
-        const dbIds = toDelete.map(w => w.dbId).filter(Boolean);
-
-        const res = await deleteCardsByIds(dbIds);
-        if (res.failedIds.length > 0) {
-          // Не все видалилось (немає дозволу або зв'язку). Прибираємо з екрана лише те, що справді зникло з бази,
-          // інакше після перезавантаження слова «воскреснуть».
-          const gone = new Set(res.deletedIds);
-          state.words = state.words.filter(w => !(w.src === deletedTopic && (!w.dbId || gone.has(w.dbId))));
-          res.deletedIds.forEach(id => pendingProgress.delete(id));
-          savePendingProgress();
-          confirmingTopicDelete = false;
-          saveLocalStats();
-          updateNavBadge();
-          showToast(`Видалено ${res.deletedIds.length} із ${dbIds.length}. Решту видалити не вдалося, спробуйте ще раз.`);
-          renderWordsTab(container);
-          return;
-        }
-        if (currentUser && currentUser.email) {
-          // Дочищаємо слова цієї теми, яких немає на цьому пристрої (наприклад, додані з іншого)
-          const extra = await sbClient.from('cards').delete().eq('user_email', String(currentUser.email).toLowerCase()).eq('src', deletedTopic);
-          if (extra.error) console.error('Помилка дочищення теми:', extra.error);
-        }
-        dbIds.forEach(id => pendingProgress.delete(id));
-        savePendingProgress();
-
-        state.words = state.words.filter(w => w.src !== deletedTopic);
-        if (Array.isArray(state.settings.focusTopics)) state.settings.focusTopics = state.settings.focusTopics.filter(t => t !== deletedTopic);
-        if (state.settings.focusTopic === deletedTopic) {
-          state.settings.focusTopic = 'all';
-        }
-        wordFilterSrc = 'all';
-        confirmingTopicDelete = false;
-        saveLocalStats();
-        updateNavBadge();
-        showToast(`Усі слова з теми «${deletedTopic}» успішно видалено`);
-        renderWordsTab(container);
-      });
-    }
 
     const listEl = container.querySelector('#wordsListContainer');
     function refreshFilterCounts() {
@@ -6415,7 +6349,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     });
     container.querySelector('#selFilterSrc').addEventListener('change', e => {
       wordFilterSrc = e.target.value;
-      confirmingTopicDelete = false;
       renderWordsTab(container);
     });
     renderList();
@@ -6434,6 +6367,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   }
 
   function openAddCodeModal() {
+    if (!isTeacherUser()) return;
     openModal(`
       <h2 id="modalTitle" style="font-family:var(--font-word); font-size:1.25rem;">Додати слова з коду</h2>
       <p style="font-size:0.85rem; color:var(--text-muted);">
@@ -6499,6 +6433,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   
   function openWordFormModal(editWord = null, onSaved = null) {
     const isEdit = Boolean(editWord);
+    if (!isEdit && !isTeacherUser()) return;
     openModal(`
       <h2 id="modalTitle" style="font-family:var(--font-word); font-size:1.25rem;">${isEdit ? 'Редагувати вираз' : 'Додати вираз'}</h2>
       <div class="form-row"><label for="fTerm">Слово або вираз (term) *</label><input id="fTerm" class="input" type="text" value="${escapeHtml(editWord ? editWord.term : '')}"></div>
