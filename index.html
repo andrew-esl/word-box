@@ -706,6 +706,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    *     Хибне слово не береться, якщо таке сполучення вже є серед coll словника.
    * 31. Слова додає лише викладач: учень не бачить «Додати з коду» / «+ Слово», insertWordsBatchForEmail його не пропускає, а supabase/007 прибирає політику вставки для учнів.
    *     Масове видалення теми з вкладки «Мої слова» (учень) прибрано; повне видалення теми в учня тепер є лише в кабінеті викладача.
+   * 32. «Картки»: напрямок на вибір (settings.cardDir: en_uk за замовчуванням, uk_en, random), як у «Виборі». Оцінка й розклад не залежать від напрямку.
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -727,7 +728,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   
   const defaultState = () => ({ 
     words: [], 
-    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', focusTopics: [], modePool: 'all', choiceDir: 'random', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'full', roundSize: 10 },
+    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', focusTopics: [], modePool: 'all', choiceDir: 'random', cardDir: 'en_uk', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'full', roundSize: 10 },
     stats: { streak: 0, lastStudyDate: '', dailyDate: todayStr(), answersToday: 0, newLearnedToday: 0, blitzBest: 0, days: {} } 
   });
   let state = defaultState();
@@ -1374,7 +1375,11 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 "Знайди помилку ·":"Найди ошибку ·",
 "Яке слово тут має бути замість «":"Какое слово здесь должно быть вместо «",
 "Помилка була у слові «":"Ошибка была в слове «",
-"»: правильно «":"»: правильно «"};
+"»: правильно «":"»: правильно «",
+"Спершу значення, слово треба згадати":"Сначала значение, слово нужно вспомнить",
+"Спершу слово, значення треба згадати":"Сначала слово, значение нужно вспомнить",
+"Випадковий напрямок у кожній картці":"Случайное направление в каждой карточке",
+"Показати слово":"Показать слово"};
   const RU_IRREG = {"бути":"быть",
 "ставати":"становиться",
 "починати":"начинать",
@@ -3846,7 +3851,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     let totalInitial = 0;
     let revealed = false;
     const sum = new Map();
+    // Напрямок картки (true = дано значення, треба згадати слово) запам'ятовується, щоб перемальовування його не перевертало
+    const dirs = new Map();
 
+    if (restored && Array.isArray(restored.dirs)) restored.dirs.forEach(([id, r]) => dirs.set(id, Boolean(r)));
     if (restored && Array.isArray(restored.wordIds)) {
       deck = restored.wordIds.map(id => state.words.find(w => w.id === id)).filter(Boolean);
       completed = restored.completed || 0;
@@ -3873,15 +3881,40 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         completed,
         totalInitial,
         revealed,
+        dirs: Array.from(dirs.entries()),
         results: Array.from(sum.values()).map(r => ({ id: r.word.id, ok: r.ok }))
       };
       saveActiveSessionProgress();
+    }
+
+    function cardRev(w) {
+      if (dirs.has(w.id)) return dirs.get(w.id);
+      const d = state.settings.cardDir || 'en_uk';
+      const rev = d === 'uk_en' ? true : d === 'random' ? Math.random() < 0.5 : false;
+      dirs.set(w.id, rev);
+      return rev;
+    }
+
+    function setCardDir(d) {
+      if (!['en_uk', 'uk_en', 'random'].includes(d) || state.settings.cardDir === d) return;
+      state.settings.cardDir = d;
+      saveLocalStats();
+      if (!revealed && deck[0]) dirs.delete(deck[0].id);   // показану й розкриту картку не перевертаємо
+      renderCard();
     }
 
     function renderCard() {
       if (deck.length === 0) { renderRoundSummary(container, 'cards', Array.from(sum.values())); return; }
       syncSession();
       const w = deck[0];
+      const rev = cardRev(w);
+      const curDir = state.settings.cardDir || 'en_uk';
+      const dirBtn = (id, label, title) =>
+        `<button type="button" data-cdir="${id}" class="${curDir === id ? 'active' : ''}" title="${escapeHtml(title)}">${escapeHtml(label)}</button>`;
+      const meaningLabel = state.settings.langMode === 'EN_EN' ? 'DEF' : 'УКР';
+      const meaningBlock = state.settings.langMode === 'EN_EN' && w.def
+        ? `<div class="study-meaning-row"><div class="study-meaning">${escapeHtml(w.def)}</div>${speakerBtnHtml(w.def, 'Озвучити значення')}</div>`
+        : `<div class="study-meaning">${escapeHtml(getPromptText(w))}</div>`;
       const hasC = Boolean(w.conj && w.conj.tenses);
       if (hasC) currentVerbData = w.conj;
       const showBothUkAndDef = (state.settings.langMode === 'UK_EN' && w.uk && w.def);
@@ -3891,15 +3924,25 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           <button type="button" class="btn btn-sm" id="btnExit">← До режимів</button>
           <span class="session-progress">Картки · ${Math.min(completed + 1, totalInitial)} / ${totalInitial} (у черзі: ${deck.length})</span>
         </div>
+        <div class="dir-switch-row">
+          <span class="dir-switch-label">Напрямок:</span>
+          <div class="lang-switch dir-switch">
+            ${dirBtn('uk_en', `${meaningLabel} → EN`, 'Спершу значення, слово треба згадати')}
+            ${dirBtn('en_uk', `EN → ${meaningLabel}`, 'Спершу слово, значення треба згадати')}
+            ${dirBtn('random', 'Мікс', 'Випадковий напрямок у кожній картці')}
+          </div>
+        </div>
         <section class="study-card">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          ${rev ? `<div class="study-prompt">${escapeHtml(getPromptText(w))}</div>
+            <div class="study-pos">${escapeHtml(w.pos || '')} ${w.src ? `· ${escapeHtml(w.src)}` : ''}</div>`
+          : `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
             <div>
               <div class="study-word-title">${escapeHtml(w.term)}</div>
               <div class="study-pos">${escapeHtml(w.pos || '')} ${w.src ? `· ${escapeHtml(w.src)}` : ''}</div>
             </div>
             ${speakerBtnHtml(w.term)}
-          </div>
-          ${hasC ? `
+          </div>`}
+          ${hasC && (!rev || revealed) ? `
             <button type="button" class="btn-toggle-conj" onclick="toggleConjugation(this)">📖 Відмінювання</button>
             <div class="conj-box" id="conj-box">
               <div class="tabs-nav">${conjTabsHtml()}</div>
@@ -3907,12 +3950,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
             </div>
           ` : ''}
           ${!revealed ? `
-            <button type="button" class="btn btn-primary" id="btnRev" style="width:100%; margin-top:18px;">Показати значення</button>
+            <button type="button" class="btn btn-primary" id="btnRev" style="width:100%; margin-top:18px;">${rev ? 'Показати слово' : 'Показати значення'}</button>
           ` : `
             <hr class="study-divider">
-            ${state.settings.langMode === 'EN_EN' && w.def
-              ? `<div class="study-meaning-row"><div class="study-meaning">${escapeHtml(w.def)}</div>${speakerBtnHtml(w.def, 'Озвучити значення')}</div>`
-              : `<div class="study-meaning">${escapeHtml(getPromptText(w))}</div>`}
+            ${rev ? `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;"><div class="study-word-title">${escapeHtml(w.term)}</div>${speakerBtnHtml(w.term)}</div>` : meaningBlock}
             ${showBothUkAndDef ? `<div class="study-def-row"><div class="study-def">${escapeHtml(w.def)}</div>${speakerBtnHtml(w.def, 'Озвучити значення')}</div>` : ''}
             ${w.ex ? `<div class="study-example"><div><div>${highlightBracketExample(w.ex)}</div>${w.context_translation ? `<div style="font-family:var(--font-word); font-size:0.85rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(w.context_translation)}</div>` : ''}</div>${speakerBtnHtml(w.ex)}</div>` : ''}
             ${w.syn && w.syn.length ? `<div class="study-synonyms">Синоніми: <strong>${escapeHtml(w.syn.join(', '))}</strong></div>` : ''}
@@ -3930,6 +3971,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         switchTense('present');
       }
       container.querySelector('#btnExit').addEventListener('click', exitToDashboard);
+      container.querySelectorAll('[data-cdir]').forEach(b => b.addEventListener('click', () => setCardDir(b.dataset.cdir)));
       if (!revealed) {
         container.querySelector('#btnRev').addEventListener('click', () => { revealed = true; renderCard(); });
       } else {
@@ -3943,6 +3985,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       const w = deck[0];
       if (!w || !markWordKnown(w)) return;
       deck.shift();
+      dirs.delete(w.id);
       if (!sum.has(w.id)) sum.set(w.id, { word: w, ok: true });
       completed++;
       revealed = false;
@@ -3952,6 +3995,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     function grade(g) {
       const w = deck.shift();
       applySM2Grade(w, g);
+      dirs.delete(w.id);
       if (!sum.has(w.id)) sum.set(w.id, { word: w, ok: g !== 'again' });
       if (g === 'again') deck.push(w);
       else completed++;
