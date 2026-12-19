@@ -665,6 +665,51 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .answer-note b { font-family: var(--font-ui); }
 .answer-note.ok { background: var(--success-soft); }
 .answer-note.err { background: var(--danger-soft); }
+/* ───────────── «Слова» ───────────── */
+.words-top { margin-top: 4px; }
+.words-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; position: relative; }
+.words-bar .f-search { margin: 0; flex: 1; min-width: 0; }
+.filter-btn { position: relative; width: 48px; height: 48px; }
+.filter-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-contrast); font-size: 0.68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.add-wrap { position: relative; flex-shrink: 0; }
+.add-btn { min-height: 48px; white-space: nowrap; }
+.add-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 12px 28px rgba(0,0,0,0.18); padding: 6px; display: flex; flex-direction: column; min-width: 190px; }
+.add-menu button { border: 0; background: transparent; text-align: left; padding: 12px 14px; min-height: 44px; border-radius: var(--radius); font: inherit; color: var(--text-main); cursor: pointer; }
+.add-menu button:hover { background: var(--bg-elevated); }
+.st-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.st-strip::-webkit-scrollbar { display: none; }
+.st-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.st-chip i { width: 8px; height: 8px; border-radius: 50%; }
+.st-chip b { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+.st-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.st-chip[aria-pressed="true"] b { color: var(--accent); }
+.words-view-row { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
+.words-count { font-size: 0.78rem; color: var(--text-muted); }
+.word-group-head { display: flex; align-items: baseline; justify-content: space-between; margin: 14px 2px 2px; }
+.word-group-head:first-child { margin-top: 4px; }
+.word-group-head h3 { font-family: var(--font-word); font-size: 1.05rem; font-weight: 700; }
+.word-group-head span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+.st-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--st-new); flex-shrink: 0; align-self: center; }
+[data-status="learn"] .st-dot { background: var(--st-learn); }
+[data-status="know"] .st-dot { background: var(--st-know); }
+[data-status="master"] .st-dot { background: var(--st-master); }
+.word-row { border-left: 1px solid var(--border) !important; padding: 2px 6px 2px 14px; gap: 8px; }
+.word-row-main { padding: 8px 4px; }
+.word-row-term .word-pos { font-size: 0.75rem; margin-left: 4px; font-style: normal; }
+.word-item { border-left: 1px solid var(--border) !important; gap: 6px; }
+.word-term-line { align-items: center; }
+.st-label { margin-left: auto; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.word-ex { font-family: var(--font-word); font-size: 0.98rem; line-height: 1.45; background: var(--bg-elevated); padding: 10px 12px; border-radius: var(--radius); }
+.word-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.word-item-actions { border-top: 0; padding-top: 4px; }
+.act-left, .act-right { display: flex; align-items: center; gap: 6px; }
+.more-btn { width: 40px; height: 40px; }
+.more-btn .icon { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.word-menu { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; background: var(--bg-elevated); border-radius: var(--radius); font-size: 0.88rem; }
+.btn-danger-outline { color: var(--danger); border-color: var(--danger); background: transparent; }
+.sheet-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (min-width: 900px) { .words-bar .f-search { max-width: 420px; } }
+
 /* ───────────── Допоміжне до нової структури (шестірня, вкладка «Режими») ───────────── */
 [hidden] { display: none !important; }
 .setting-name { font-weight: 600; }
@@ -851,7 +896,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   
   const defaultState = () => ({ 
     words: [], 
-    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', focusTopics: [], modePool: 'all', choiceDir: 'random', cardDir: 'en_uk', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'full', roundSize: 10 },
+    settings: { langMode: 'UK_EN', newLimit: 10, voiceURI: '', theme: 'auto', accent: 'forest', focusTopic: 'all', focusTopics: [], modePool: 'all', choiceDir: 'random', cardDir: 'en_uk', profileName: '', lang: 'uk', autoNext: true, tempo: 'standard', wordsView: 'compact', roundSize: 10 },
     stats: { streak: 0, lastStudyDate: '', dailyDate: todayStr(), answersToday: 0, newLearnedToday: 0, blitzBest: 0, days: {} } 
   });
   let state = defaultState();
@@ -3421,6 +3466,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     navStudy:   '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     navWords:   '<path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8Z"/><path d="m22 17.6-9.2 4.2a2 2 0 0 1-1.6 0L2 17.6"/><path d="m22 12.6-9.2 4.2a2 2 0 0 1-1.6 0L2 12.6"/>',
     close:      '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    filter:     '<path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>',
+    more:       '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
     arrowLeft:  '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
     navModes:   '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     navSettings:'<path d="M10 5H3"/><path d="M21 5h-7"/><path d="M8 12H3"/><path d="M21 12h-9"/><path d="M12 19H3"/><path d="M21 19h-5"/><path d="M12 3v4"/><path d="M10 10v4"/><path d="M14 17v4"/>',
@@ -3987,7 +4034,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       { title: 'Письмо та аудіювання', ids: ['write', 'dictation', 'anagram', 'crossword'], kind: 'tiles' },
       { title: 'Граматика та контекст', ids: ['context', 'synonyms', 'collocations', 'wordform', 'sentence', 'oddword', 'collfix'], kind: 'tiles' }
     ];
-    const total = MODES_META.length + 1;
+    const total = MODES_META.length + 2;
+    const conjFilters = { status: 'all', pos: 'all', src: 'all', query: '' };
+    const conjN = conjTrainerCandidates(conjFilters).length;
     container.innerHTML = `
       <div class="greet-row">
         <h2 class="greeting-title">Практика</h2>
@@ -4007,8 +4056,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           ${g.kind === 'rows' ? `<div class="mode-rows">${g.ids.map(row).join('')}</div>` : `<div class="mode-tiles">${g.ids.map(tile).join('')}</div>`}
         </section>`).join('')}
       <section class="mode-group">
-        <div class="mode-group-head"><h3>Окремі тренажери</h3><span>1 режим</span></div>
-        <div class="mode-rows"><button type="button" class="mode-row" data-mode="irregular"><span class="mode-icon-box">${icon('collocations')}</span><span class="mode-row-body"><b>Неправильні дієслова</b><small>Три форми, окремий тренажер</small></span></button></div>
+        <div class="mode-group-head"><h3>Окремі тренажери</h3><span>2 режими</span></div>
+        <div class="mode-rows"><button type="button" class="mode-row" id="btnConjTrainer" ${conjN ? '' : 'disabled'}><span class="mode-icon-box">${icon('wordform')}</span><span class="mode-row-body"><b>Тренажер відмінювання</b><small>${conjN ? 'Дієслова з часами' : 'У дієсловах ще немає відмінювання'}</small></span><span class="mode-count">${conjN} сл.</span></button>
+        <button type="button" class="mode-row" data-mode="irregular"><span class="mode-icon-box">${icon('collocations')}</span><span class="mode-row-body"><b>Неправильні дієслова</b><small>Три форми, окремий тренажер</small></span></button></div>
       </section>
     `;
     const chipScroll = () => { const el = container.querySelector('.topic-chips'); return el ? el.scrollLeft : 0; };
@@ -4020,6 +4070,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       saveLocalStats();
       renderModesTab(container);
     }));
+    const conjBtn = container.querySelector('#btnConjTrainer');
+    if (conjBtn) conjBtn.addEventListener('click', () => { const ws = conjTrainerCandidates(conjFilters); if (ws.length) runConjTrainer(container, ws, 'усі теми'); });
     container.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
       const m = btn.dataset.mode;
       if (m !== 'cards' && m !== 'irregular' && state.settings.modePool === 'learned' && learnedN === 0) {
@@ -6322,7 +6374,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       const n = roundSize();
       container.innerHTML = `
         <div class="session-header">
-          <button type="button" class="btn btn-sm" id="cjBack">← До слів</button>
+          <button type="button" class="icon-btn" id="cjBack" aria-label="Назад" title="Назад">${icon('arrowLeft')}</button>
           <span class="session-progress">Відмінювання</span>
         </div>
         <section class="study-card">
@@ -6364,7 +6416,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           : '';
         container.innerHTML = `
           <div class="session-header">
-            <button type="button" class="btn btn-sm" id="cjBack">← До слів</button>
+            <button type="button" class="icon-btn" id="cjBack" aria-label="Назад" title="Назад">${icon('arrowLeft')}</button>
             <span class="session-progress">Відмінювання · ${idx + 1} / ${qs.length}</span>
           </div>
           <section class="study-card">
@@ -6415,7 +6467,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       const wrong = res.filter(r => !r.ok);
       container.innerHTML = `
         <div class="session-header">
-          <button type="button" class="btn btn-sm" id="cjBack">← До слів</button>
+          <button type="button" class="icon-btn" id="cjBack" aria-label="Назад" title="Назад">${icon('arrowLeft')}</button>
           <span class="session-progress">Відмінювання</span>
         </div>
         <section class="study-card">
@@ -6438,7 +6490,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   let wordFilterSrc = 'all';
   let confirmingDeleteWordId = null;
   const expandedWordIds = new Set(); // у компактному вигляді: слова, розгорнуті дотиком
-  function compactView() { return !!(state.settings && state.settings.wordsView === 'compact'); }
+  function compactView() { return !(state.settings && state.settings.wordsView === 'full'); }
+  let wordMenuId = null;   // у розгорнутій картці: відкрите меню «⋯»
 
   function renderWordsTab(container) {
     const sources = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
@@ -6452,89 +6505,90 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     if (wordFilterPos !== 'all' && !posEverywhere.has(wordFilterPos)) wordFilterPos = 'all';
     const currentFilters = () => ({ status: wordFilterStatus, pos: wordFilterPos, src: wordFilterSrc, query: wordSearchQuery });
 
-    function srcOptionsHtml() {
-      const f = currentFilters();
-      const tally = tallyWords(state.words, f, 'src', w => w.src || '');
+    const STATUS_LABELS = [['new', 'Нові'], ['learn', 'Вчу'], ['know', 'Знаю'], ['master', 'Засвоєно']];
+    function statusStripHtml() {
+      const tally = tallyWords(state.words, currentFilters(), 'status', w => getWordStatus(w));
       const total = [...tally.values()].reduce((a, b) => a + b, 0);
-      return `<option value="all" ${wordFilterSrc === 'all' ? 'selected' : ''}>🌟 Усі теми (${total})</option>`
-        + sources.map(src => `<option value="${escapeHtml(src)}" ${wordFilterSrc === src ? 'selected' : ''}>${escapeHtml(src)} (${tally.get(src) || 0})</option>`).join('');
+      const one = (id, label, n) => `<button type="button" class="st-chip" data-st="${id}" aria-pressed="${wordFilterStatus === id}">${id !== 'all' ? `<i style="background:var(--st-${id})"></i>` : ''}${label}<b>${n}</b></button>`;
+      return one('all', 'Усі', total) + STATUS_LABELS.map(([id, label]) => one(id, label, tally.get(id) || 0)).join('');
     }
-    function posOptionsHtml() {
-      const f = currentFilters();
-      const tally = tallyWords(state.words, f, 'pos', w => posGroupId(w.pos));
-      // Показуємо наявні в цій вибірці + обрану (хай навіть «0»), щоб вибір не зникав з-під пальця
-      const ids = posOrder.filter(id => tally.has(id) || id === wordFilterPos);
-      const total = [...tally.values()].reduce((a, b) => a + b, 0);
-      return `<option value="all" ${wordFilterPos === 'all' ? 'selected' : ''}>Усі частини мови (${total})</option>`
-        + ids.map(id => `<option value="${escapeHtml(id)}" ${wordFilterPos === id ? 'selected' : ''}>${escapeHtml(posGroupLabel(id))} (${tally.get(id) || 0})</option>`).join('');
-    }
-    function statusOptionsHtml() {
-      const f = currentFilters();
-      const tally = tallyWords(state.words, f, 'status', w => getWordStatus(w));
-      const total = [...tally.values()].reduce((a, b) => a + b, 0);
-      const labels = [['new', 'Нове'], ['learn', 'Вчу'], ['know', 'Знаю'], ['master', 'Засвоєно']];
-      return `<option value="all" ${wordFilterStatus === 'all' ? 'selected' : ''}>Усі статуси (${total})</option>`
-        + labels.map(([id, label]) => `<option value="${id}" ${wordFilterStatus === id ? 'selected' : ''}>${label} (${tally.get(id) || 0})</option>`).join('');
-    }
-
-    const conjCount = conjTrainerCandidates(currentFilters()).length;
+    const activeExtra = () => (wordFilterPos !== 'all' ? 1 : 0);
 
     container.innerHTML = `
-      <section class="panel-card">
-        <div class="words-head">
-          <h3 style="font-family:var(--font-word);">Мої слова (${state.words.length})</h3>
-          <div class="view-switch" role="group" aria-label="Вигляд списку">
-            <button type="button" id="btnViewCompact" aria-pressed="${compactView()}" aria-label="Компактно: слово і переклад" title="Компактно">${icon('viewList')}</button>
-            <button type="button" id="btnViewFull" aria-pressed="${!compactView()}" aria-label="Розгорнуто: уся інформація" title="Розгорнуто">${icon('viewCards')}</button>
-          </div>
+      <div class="greet-row words-top">
+        <h2 class="greeting-title">Слова</h2>
+        <span class="streak-pill plain">${state.words.length} ${ukPlural(state.words.length, 'слово', 'слова', 'слів')}</span>
+      </div>
+      <div class="words-bar">
+        <input type="search" id="inpWordSearch" class="input f-search" placeholder="Пошук слова або перекладу…" value="${escapeHtml(wordSearchQuery)}">
+        <button type="button" class="icon-btn filter-btn" id="btnFilters" aria-label="Фільтри" title="Фільтри">${icon('filter')}<span class="filter-badge" ${activeExtra() ? '' : 'hidden'}>${activeExtra()}</span></button>
+        ${isTeacherUser() ? `<div class="add-wrap"><button type="button" class="btn btn-primary add-btn" id="btnAddMenu" aria-expanded="false">+ Додати</button>
+          <div class="add-menu" id="addMenu" hidden>
+            <button type="button" id="btnAddCode">З коду (JSON)</button>
+            <button type="button" id="btnAddSingle">Одне слово</button>
+          </div></div>` : ''}
+      </div>
+      <div class="topic-chips" role="group" aria-label="Теми">
+        <button type="button" class="filter-chip" data-src="all" aria-pressed="${wordFilterSrc === 'all'}">Усі теми</button>
+        ${sources.map(s => `<button type="button" class="filter-chip" data-src="${escapeHtml(s)}" aria-pressed="${wordFilterSrc === s}">${escapeHtml(s)}</button>`).join('')}
+      </div>
+      <div class="st-strip" id="stStrip" role="group" aria-label="Статус слова">${statusStripHtml()}</div>
+      <div class="words-view-row">
+        <span id="wordsCount" class="words-count"></span>
+        <div class="view-switch" role="group" aria-label="Вигляд списку">
+          <button type="button" id="btnViewCompact" aria-pressed="${compactView()}" aria-label="Компактно: слово і переклад" title="Компактно">${icon('viewList')}</button>
+          <button type="button" id="btnViewFull" aria-pressed="${!compactView()}" aria-label="Розгорнуто: уся інформація" title="Розгорнуто">${icon('viewCards')}</button>
         </div>
-        <div class="words-toolbar">
-          ${isTeacherUser() ? `<button type="button" class="btn btn-primary" id="btnAddCode">Додати з коду</button>
-          <button type="button" class="btn" id="btnAddSingle">+ Слово</button>` : ''}
-          ${`<button type="button" class="btn" id="btnConjTrainer" ${conjCount ? '' : 'disabled'} title="${conjCount ? '' : 'У цих дієсловах ще немає відмінювання'}">Тренажер відмінювання · ${conjCount}</button>`}
-        </div>
-        <div class="filters-bar">
-          <input type="search" id="inpWordSearch" class="input f-search" style="margin-bottom:0;" placeholder="Пошук виразу або перекладу…" value="${escapeHtml(wordSearchQuery)}">
-          <select id="selFilterSrc" class="select">${srcOptionsHtml()}</select>
-          <select id="selFilterPos" class="select">${posOptionsHtml()}</select>
-          <select id="selFilterStatus" class="select">${statusOptionsHtml()}</select>
-        </div>
-        <div id="wordsListContainer" class="word-list"></div>
-      </section>`;
-      
+      </div>
+      <div id="wordsListContainer" class="word-list"></div>`;
+
     const addCodeBtn = container.querySelector('#btnAddCode'); if (addCodeBtn) addCodeBtn.addEventListener('click', openAddCodeModal);
     const addOneBtn = container.querySelector('#btnAddSingle'); if (addOneBtn) addOneBtn.addEventListener('click', () => openWordFormModal());
-    const conjBtn = container.querySelector('#btnConjTrainer');
-    if (conjBtn) conjBtn.addEventListener('click', () => {
-      const words = conjTrainerCandidates(currentFilters());
-      if (words.length) runConjTrainer(container, words, wordFilterSrc === 'all' ? 'усі теми' : 'тема «' + wordFilterSrc + '»');
-    });
+    const addMenuBtn = container.querySelector('#btnAddMenu'), addMenu = container.querySelector('#addMenu');
+    if (addMenuBtn) addMenuBtn.addEventListener('click', () => { addMenu.hidden = !addMenu.hidden; addMenuBtn.setAttribute('aria-expanded', String(!addMenu.hidden)); });
+    container.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => { wordFilterSrc = b.dataset.src; renderWordsTab(container); }));
+    container.querySelector('#btnFilters').addEventListener('click', openFilterSheet);
+
+    function openFilterSheet() {
+      const tally = tallyWords(state.words, currentFilters(), 'pos', w => posGroupId(w.pos));
+      const ids = posOrder.filter(id => tally.has(id) || id === wordFilterPos);
+      const total = [...tally.values()].reduce((a, b) => a + b, 0);
+      const chip = (id, label, n) => `<button type="button" class="filter-chip" data-pos="${escapeHtml(id)}" aria-pressed="${wordFilterPos === id}">${escapeHtml(label)} · ${n}</button>`;
+      openModal(`<h2 id="modalTitle" style="font-family:var(--font-word); font-size:1.25rem;">Фільтри</h2>
+        <div class="topic-chips-label"><span>Частина мови</span></div>
+        <div class="sheet-chips">${chip('all', 'Усі', total)}${ids.map(id => chip(id, posGroupLabel(id), tally.get(id) || 0)).join('')}</div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;"><button type="button" class="btn btn-primary" id="btnSheetDone">Готово</button></div>`);
+      document.querySelectorAll('#modalContent [data-pos]').forEach(b => b.addEventListener('click', () => { wordFilterPos = b.dataset.pos; closeModal(); renderWordsTab(container); }));
+      document.getElementById('btnSheetDone').addEventListener('click', closeModal);
+    }
 
     const listEl = container.querySelector('#wordsListContainer');
     function refreshFilterCounts() {
-      const srcSel = container.querySelector('#selFilterSrc');
-      const posSel = container.querySelector('#selFilterPos');
-      const stSel = container.querySelector('#selFilterStatus');
-      if (srcSel) srcSel.innerHTML = srcOptionsHtml();
-      if (posSel) posSel.innerHTML = posOptionsHtml();
-      if (stSel) stSel.innerHTML = statusOptionsHtml();
+      const strip = container.querySelector('#stStrip');
+      if (strip) {
+        strip.innerHTML = statusStripHtml();
+        strip.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { wordFilterStatus = b.dataset.st; renderList(); }));
+      }
     }
     function renderList() {
       refreshFilterCounts();
       const f = currentFilters();
       const filtered = state.words.filter(w => wordPassesFilters(w, f));
+      const cnt = container.querySelector('#wordsCount');
+      if (cnt) cnt.textContent = `Показано ${filtered.length}`;
       if (filtered.length === 0) {
         listEl.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">Слів не знайдено.</div>`;
         return;
       }
       const compact = compactView();
       listEl.classList.toggle('is-compact', compact);
-      listEl.innerHTML = filtered.map(w => {
+      const card = (w) => {
         const st = getWordStatus(w);
         if (compact && !expandedWordIds.has(w.id)) {
           return `<article class="word-row" data-status="${st}">
+            <span class="st-dot" title="${escapeHtml(getStatusLabel(st))}"></span>
             <button type="button" class="word-row-main" data-expand="${w.id}" aria-label="Показати все про слово ${escapeHtml(w.term)}">
-              <span class="word-term word-row-term">${escapeHtml(w.term)}</span>
+              <span class="word-term word-row-term">${escapeHtml(w.term)}${w.pos ? ` <span class="word-pos">${escapeHtml(w.pos)}</span>` : ''}</span>
               <span class="word-row-tr">${escapeHtml(getPromptText(w))}</span>
             </button>
             ${speakerBtnHtml(w.term)}
@@ -6543,13 +6597,13 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         const d = formatDueDate(w);
         const hasC = Boolean(w.conj && w.conj.tenses);
         const isConfirming = (confirmingDeleteWordId === w.id);
+        const menuOpen = wordMenuId === w.id || isConfirming;
         return `<article class="word-item" data-status="${st}">
           <div class="word-item-header">
-            <div class="word-term-line"><span class="word-term">${escapeHtml(w.term)}</span> ${w.pos ? `<span class="word-pos">(${escapeHtml(w.pos)})</span>` : ''}</div>
-            <div class="word-badges-row"><span class="badge">${getStatusLabel(st)}</span> ${w.src ? `<span class="badge">${escapeHtml(w.src)}</span>` : ''} ${d ? `<span class="badge">${d}</span>` : ''}</div>
+            <div class="word-term-line"><span class="st-dot" title="${escapeHtml(getStatusLabel(st))}"></span><span class="word-term">${escapeHtml(w.term)}</span> ${w.pos ? `<span class="word-pos">(${escapeHtml(w.pos)})</span>` : ''}<span class="st-label">${getStatusLabel(st)}</span></div>
           </div>
           <div class="word-meaning">${escapeHtml(getPromptText(w))}</div>
-          ${w.ex ? `<div style="font-family:var(--font-word); font-size:0.95rem; background:var(--bg-elevated); padding:8px; border-radius:4px;">${highlightBracketExample(w.ex)}</div>` : ''}
+          ${w.ex ? `<div class="word-ex">${highlightBracketExample(w.ex)}</div>` : ''}
           ${hasC ? `
             <button type="button" class="btn-toggle-conj" style="width:fit-content; margin-top:6px; margin-bottom:0;" onclick="toggleConjugation(this); switchTense('present', null, 'tense-${w.id}');">📖 Відмінювання</button>
             <div class="conj-box" style="margin-top:8px;">
@@ -6557,25 +6611,30 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
               <div id="tense-${w.id}" class="tense-content" data-vid="${w.id}"></div>
             </div>
           ` : ''}
+          <div class="word-meta">${w.src ? `<span class="badge">${escapeHtml(w.src)}</span>` : ''}${d ? `<span class="badge">${d}</span>` : ''}<span class="badge">Повторень: ${w.r || 0}</span>${w.added ? `<span class="badge">Додано ${w.added.split('-').slice(1).reverse().join('.')}</span>` : ''}</div>
           <div class="word-item-actions">
-            <span>Повторень: ${w.r || 0} ${w.added ? `· Додано: ${w.added.split('-').slice(1).reverse().join('.')}` : ''}</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              ${speakerBtnHtml(w.term)}
+            <div class="act-left">${speakerBtnHtml(w.term)}<button type="button" class="btn btn-sm" data-edit="${w.id}">Редагувати</button></div>
+            <div class="act-right">
               ${compact ? `<button type="button" class="btn btn-sm" data-collapse="${w.id}">Згорнути</button>` : ''}
-              <button type="button" class="btn btn-sm" data-edit="${w.id}">Редагувати</button>
-              ${!isConfirming ? `
-                <button type="button" class="btn btn-sm" data-askdel="${w.id}">Видалити</button>
-              ` : `
-                <span class="inline-confirm">
-                  <button type="button" class="btn btn-sm btn-danger" data-confirmdel="${w.id}">Так, видалити</button>
-                  <button type="button" class="btn btn-sm" data-canceldel="${w.id}">Скасувати</button>
-                </span>
-              `}
+              <button type="button" class="icon-btn more-btn" data-more="${w.id}" aria-label="Ще дії" aria-expanded="${menuOpen}">${icon('more')}</button>
             </div>
           </div>
+          ${menuOpen ? `<div class="word-menu">${!isConfirming
+            ? `<button type="button" class="btn btn-sm btn-danger-outline" data-askdel="${w.id}">Видалити слово…</button>`
+            : `<span>Видалити «${escapeHtml(w.term)}»?</span><span class="inline-confirm"><button type="button" class="btn btn-sm btn-danger" data-confirmdel="${w.id}">Так, видалити</button><button type="button" class="btn btn-sm" data-canceldel="${w.id}">Скасувати</button></span>`}</div>` : ''}
         </article>`;
-      }).join('');
+      };
+      if (wordFilterSrc === 'all' && !wordSearchQuery.trim() && sources.length > 1) {
+        const groups = new Map();
+        filtered.forEach(w => { const k = w.src || 'Без теми'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(w); });
+        listEl.innerHTML = [...groups].map(([k, ws]) => `<div class="word-group-head"><h3>${escapeHtml(k)}</h3><span>${ws.length}</span></div>${ws.map(card).join('')}`).join('');
+      } else {
+        listEl.innerHTML = filtered.map(card).join('');
+      }
 
+      listEl.querySelectorAll('[data-more]').forEach(btn => {
+        btn.addEventListener('click', () => { wordMenuId = wordMenuId === btn.dataset.more ? null : btn.dataset.more; confirmingDeleteWordId = null; renderList(); });
+      });
       listEl.querySelectorAll('[data-expand]').forEach(btn => {
         btn.addEventListener('click', () => { expandedWordIds.add(btn.dataset.expand); renderList(); });
       });
@@ -6640,18 +6699,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     container.querySelector('#inpWordSearch').addEventListener('input', e => {
       wordSearchQuery = e.target.value;
       renderList();
-    });
-    container.querySelector('#selFilterStatus').addEventListener('change', e => {
-      wordFilterStatus = e.target.value;
-      renderList();
-    });
-    container.querySelector('#selFilterPos').addEventListener('change', e => {
-      wordFilterPos = e.target.value;
-      renderList();
-    });
-    container.querySelector('#selFilterSrc').addEventListener('change', e => {
-      wordFilterSrc = e.target.value;
-      renderWordsTab(container);
     });
     renderList();
   }
