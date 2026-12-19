@@ -25,7 +25,7 @@ test('Ліній зошита не лишилось у жодному режим
   for (const m of modes) {
     const from = HTML.indexOf('function ' + m);
     assert.ok(from > 0, `немає ${m}`);
-    assert.match(HTML.slice(from, from + 6000), /<section class="study-card/, `${m}: немає чистої картки`);
+    assert.match(HTML.slice(from, from + 6000), /<section class="(study-card|flash-card)/, `${m}: немає чистої картки`);
   }
 });
 

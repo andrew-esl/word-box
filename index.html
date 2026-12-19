@@ -568,54 +568,56 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .empty-title { font-family: var(--font-word); font-size: 1.45rem; font-weight: 600; }
 .empty-desc { color: var(--text-muted); max-width: 460px; font-size: 0.9375rem; }
 
-/* ───────────── ТЕПЛИЙ ВИГЛЯД (прототип): крем, чорнило, гірчиця, теракота ───────────── */
+.flash-head { gap: 14px; }
+.flash-progress { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; color: var(--text-muted); }
+.flash-bar { height: 6px; border-radius: var(--radius-pill); background: var(--bg-elevated); overflow: hidden; }
+.flash-bar i { display: block; height: 100%; background: var(--accent); border-radius: var(--radius-pill); transition: width .25s; }
+.flash-count { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+/* картка-«аркуш»: колір виводиться з акцентного відтінку, тож вибір кольору застосунку працює й тут */
+.flash-stack { position: relative; margin: 6px 6px 18px; }
+.flash-stack::before, .flash-stack::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); z-index: 0; }
+.flash-stack::before { background: var(--flash-back-1); transform: rotate(-2.2deg) translateY(8px); }
+.flash-stack::after { background: var(--flash-back-2); transform: rotate(1.6deg) translateY(4px); }
+.flash-card { position: relative; z-index: 1; background: var(--flash-bg); color: var(--flash-ink); border-radius: var(--radius-card); padding: 22px 20px 20px; min-height: 280px; box-shadow: 0 12px 28px rgba(0,0,0,0.12); display: flex; flex-direction: column; gap: 10px; }
+.flash-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
+.flash-tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
+.flash-card .btn-icon { background: transparent; border-color: var(--flash-ink); color: var(--flash-ink); }
+.flash-word { font-family: var(--font-word); font-size: 2.3rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; margin-top: 18px; overflow-wrap: anywhere; }
+.flash-word-uk { font-size: 1.8rem; }
+.flash-src { font-size: 0.78rem; opacity: 0.7; }
+.flash-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; }
+.flash-meaning { background: var(--flash-panel); border-radius: var(--radius); padding: 12px 14px; margin-top: 8px; }
+.flash-meaning .study-meaning, .flash-meaning .study-meaning-row .study-meaning { color: var(--flash-ink); font-size: 1.3rem; margin-bottom: 0; }
+.flash-def { font-size: 0.88rem; opacity: 0.85; margin-top: 4px; }
+.flash-example { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border-top: 1px solid color-mix(in oklch, var(--flash-ink) 28%, transparent); padding-top: 14px; margin-top: 8px; font-family: var(--font-word); font-size: 1.1rem; line-height: 1.4; }
+.flash-example-tr { font-family: var(--font-ui); font-size: 0.82rem; opacity: 0.75; margin-top: 4px; }
+.flash-syn { font-size: 0.85rem; opacity: 0.85; }
+.flash-card .hl-word { background: color-mix(in oklch, var(--flash-ink) 16%, transparent); color: inherit; }
+.flash-actions { display: flex; flex-direction: column; gap: 6px; }
+.flash-known { align-self: center; border: none; background: none; color: var(--text-muted); text-decoration: underline; font: inherit; font-size: 0.88rem; min-height: 44px; cursor: pointer; }
+.flash-known .g-time { margin-left: 6px; font-family: var(--font-mono); font-size: var(--fs-micro); }
+.flash-grades { margin-top: 0; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.flash-grades .grade-btn { padding: 8px 2px; }
+.flash-grades .g-name { font-size: 0.78rem; }
+.flash-grades .g-time { font-size: 0.68rem; }
+:root { --flash-bg: oklch(0.82 0.085 var(--accent-h)); --flash-ink: oklch(0.22 0.03 var(--accent-h)); --flash-panel: oklch(0.89 0.06 var(--accent-h) / 0.7); --flash-back-1: oklch(0.7 0.09 calc(var(--accent-h) + 70)); --flash-back-2: oklch(0.76 0.08 calc(var(--accent-h) + 160)); }
+:root[data-theme="dark"] { --flash-bg: oklch(0.38 0.06 var(--accent-h)); --flash-ink: oklch(0.96 0.02 var(--accent-h)); --flash-panel: oklch(0.3 0.05 var(--accent-h) / 0.8); --flash-back-1: oklch(0.3 0.06 calc(var(--accent-h) + 70)); --flash-back-2: oklch(0.34 0.05 calc(var(--accent-h) + 160)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --flash-bg: oklch(0.38 0.06 var(--accent-h)); --flash-ink: oklch(0.96 0.02 var(--accent-h)); --flash-panel: oklch(0.3 0.05 var(--accent-h) / 0.8); --flash-back-1: oklch(0.3 0.06 calc(var(--accent-h) + 70)); --flash-back-2: oklch(0.34 0.05 calc(var(--accent-h) + 160)); } }
+/* ───────────── Допоміжне до нової структури (шестірня, вкладка «Режими») ───────────── */
 [hidden] { display: none !important; }
 .setting-name { font-weight: 600; }
 .setting-hint { font-size: 0.8125rem; color: var(--text-muted); }
 #btnSignOut::after { content: 'Вийти'; margin-left: 6px; font-weight: 600; }
-:root:not([data-theme="dark"]) {
-  --bg-page: #F3EEE3; --bg-card: #FBF8F1; --bg-elevated: #EAE3D3; --bg-input: #FFFDF8;
-  --text-main: #1F1B2E; --text-muted: #6A6477;
-  --accent: #1F1B2E; --accent-hover: #34304A; --accent-contrast: #F3EEE3; --accent-soft: #EAE3D3;
-  --border: #E2D9C5; --border-subtle: #ECE5D4;
-  --shadow: 0 10px 26px rgba(31,27,46,0.07), 0 2px 6px rgba(31,27,46,0.05);
-  --mustard: #DBA54B; --terracotta: #B8432B; --blue: #3E6C9A; --rose: #EBCFC8; --sage: #D9DDBF; --skyblue: #CFDDEB;
-}
-:root:not([data-theme="dark"]) body { background: var(--bg-page); }
-:root:not([data-theme="dark"]) .app-header { border-bottom: none; padding-bottom: 4px; }
-:root:not([data-theme="dark"]) .brand-title { font-size: 1.5rem; font-weight: 800; }
-:root:not([data-theme="dark"]) .icon-btn { background: var(--bg-card); border-color: var(--text-main); }
 .day-label { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-main); }
-.day-label i { width: 12px; height: 12px; border-radius: 50%; background: var(--mustard); flex-shrink: 0; }
-.day-label b { flex: 1; border-top: 2px dashed #C9BFA8; height: 0; }
-:root:not([data-theme="dark"]) .greeting-title { font-size: 2.5rem; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
-:root:not([data-theme="dark"]) .greeting-title em { font-style: italic; font-weight: 700; color: var(--terracotta); }
-:root:not([data-theme="dark"]) .greeting-sub { font-size: 1rem; margin-top: 10px; }
-:root:not([data-theme="dark"]) .panel-card { border-radius: 28px; }
-:root:not([data-theme="dark"]) .hero-card { background: repeating-linear-gradient(135deg, #DBA54B 0 14px, #D79F43 14px 28px); border-color: transparent; color: #1F1B2E; }
-:root:not([data-theme="dark"]) .hero-card .card-caption, :root:not([data-theme="dark"]) .hero-card .due-label, :root:not([data-theme="dark"]) .hero-card .stat-lbl { color: #4A3A17; }
-:root:not([data-theme="dark"]) .hero-card .due-number { font-size: 3.4rem; }
-:root:not([data-theme="dark"]) .hero-card .hero-stats { background: rgba(251,248,241,0.55); border-radius: 18px; }
-:root:not([data-theme="dark"]) .hero-card .btn-primary { background: #1F1B2E; border-radius: 999px; min-height: 56px; flex-direction: row-reverse; justify-content: space-between; padding: 0 8px 0 24px; font-size: 1.05rem; }
-:root:not([data-theme="dark"]) .hero-card .btn-primary .icon { width: 40px; height: 40px; padding: 11px; border-radius: 50%; background: #DBA54B; color: #1F1B2E; }
-.filter-chip { border-radius: 999px; }
-:root:not([data-theme="dark"]) .mode-tile { border: none; border-radius: 26px; min-height: 124px; box-shadow: none; }
-:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+1) { background: var(--mustard); }
-:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+2) { background: var(--skyblue); }
-:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+3) { background: var(--rose); }
-:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+4) { background: var(--sage); }
-:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+5) { background: var(--bg-card); border: 1px solid var(--border); }
-:root:not([data-theme="dark"]) .mode-icon-box { background: rgba(31,27,46,0.9); color: var(--bg-page); width: 40px; height: 40px; }
-:root:not([data-theme="dark"]) .mode-title { font-family: var(--font-word); font-weight: 700; font-size: 1.1rem; }
-:root:not([data-theme="dark"]) .mode-desc { color: rgba(31,27,46,0.72); }
-:root:not([data-theme="dark"]) .pool-tabs { background: var(--bg-card); border: 1px solid var(--border); }
-:root:not([data-theme="dark"]) .pool-tab[aria-pressed="true"] { background: var(--text-main); color: var(--bg-page); box-shadow: none; }
-/* нижня панель: темна «капсула», активна вкладка — світла таблетка */
-:root:not([data-theme="dark"]) .nav-tabs { background: transparent; border-top: none; padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
-:root:not([data-theme="dark"]) .nav-tabs-inner { background: #1F1B2E; border-radius: 999px; padding: 6px; box-shadow: 0 14px 30px rgba(31,27,46,0.28); pointer-events: auto; }
-:root:not([data-theme="dark"]) .nav-tab { min-height: 54px; border-radius: 999px; color: #C9C3D6; font-size: 0.7rem; }
-:root:not([data-theme="dark"]) .nav-tab.active { background: #F3EEE3; color: #1F1B2E; }
-:root:not([data-theme="dark"]) .app-shell { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.day-label i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.day-label b { flex: 1; border-top: 2px dashed var(--border); height: 0; }
+.greeting-title em { font-style: italic; color: var(--accent); }
+/* нижня панель: темна «капсула» кольору акценту, активна вкладка — світла таблетка */
+.nav-tabs { background: transparent; border-top: none; padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.nav-tabs-inner { background: var(--accent); border-radius: var(--radius-pill); padding: 6px; box-shadow: 0 14px 30px rgba(0,0,0,0.22); pointer-events: auto; }
+.nav-tab { min-height: 54px; border-radius: var(--radius-pill); color: var(--accent-contrast); opacity: 0.8; font-size: 0.7rem; }
+.nav-tab.active { background: var(--bg-card); color: var(--accent); opacity: 1; }
+.app-shell { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -762,6 +764,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * 31. Слова додає лише викладач: учень не бачить «Додати з коду» / «+ Слово», insertWordsBatchForEmail його не пропускає, а supabase/007 прибирає політику вставки для учнів.
    *     Масове видалення теми з вкладки «Мої слова» (учень) прибрано; повне видалення теми в учня тепер є лише в кабінеті викладача.
    * 32. «Картки»: напрямок на вибір (settings.cardDir: en_uk за замовчуванням, uk_en, random), як у «Виборі». Оцінка й розклад не залежать від напрямку.
+   * 33. Структура: налаштування — за шестірнею в шапці, внизу вкладки «Сьогодні / Режими / Слова / Прогрес». Колір завжди з --accent-h (вибір кольору працює), без фіксованої палітри.
+   * 34. «Картки»: картка-аркуш (колір від акценту, дві «карти» позаду), теги «СТАТУС · частина мови», панель «Значення», приклад з перекладом, дії під карткою. SM-2 і 4 оцінки не змінились.
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -1048,7 +1052,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * і заміна довгих фрагментів усередині рядка. Короткі слова міняються лише при точному збігу,
    * щоб не чіпати переклади самих слів учня. Українська лишається вихідною мовою.
    * ========================================================= */
-  const RU_UI = {"Вхід до картотеки":"Вход в картотеку",
+  const RU_UI = {"Значення":"Значение",
+"Тлумачення":"Толкование",
+"Вхід до картотеки":"Вход в картотеку",
 "Увійти":"Войти",
 "Вчити":"Учить",
 "Прогрес":"Прогресс",
@@ -3298,6 +3304,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     anagram:    '<path d="m6 16 6-12 6 12"/><path d="M8 12h8"/><path d="m16 20 2 2 4-4"/>',
     navStudy:   '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     navWords:   '<path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8Z"/><path d="m22 17.6-9.2 4.2a2 2 0 0 1-1.6 0L2 17.6"/><path d="m22 12.6-9.2 4.2a2 2 0 0 1-1.6 0L2 12.6"/>',
+    close:      '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     navModes:   '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     navSettings:'<path d="M10 5H3"/><path d="M21 5h-7"/><path d="M8 12H3"/><path d="M21 12h-9"/><path d="M12 19H3"/><path d="M21 19h-5"/><path d="M12 3v4"/><path d="M10 10v4"/><path d="M14 17v4"/>',
     signOut:    '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
@@ -4011,10 +4018,15 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       if (hasC) currentVerbData = w.conj;
       const showBothUkAndDef = (state.settings.langMode === 'UK_EN' && w.uk && w.def);
 
+      const tag = `${escapeHtml(getStatusLabel(getWordStatus(w)))}${w.pos ? ' · ' + escapeHtml(w.pos) : ''}`;
+      const pct = totalInitial ? Math.round((completed / totalInitial) * 100) : 0;
+      const exampleBlock = w.ex ? `<div class="flash-example"><div><div>${highlightBracketExample(w.ex)}</div>${w.context_translation ? `<div class="flash-example-tr">${escapeHtml(w.context_translation)}</div>` : ''}</div>${speakerBtnHtml(w.ex)}</div>` : '';
+      const defBlock = showBothUkAndDef ? `<div class="flash-def">${escapeHtml(w.def)}</div>` : '';
       container.innerHTML = `
-        <div class="session-header">
-          <button type="button" class="btn btn-sm" id="btnExit">← До режимів</button>
-          <span class="session-progress">Картки · ${Math.min(completed + 1, totalInitial)} / ${totalInitial} (у черзі: ${deck.length})</span>
+        <div class="session-header flash-head">
+          <button type="button" class="icon-btn" id="btnExit" title="До режимів" aria-label="До режимів">${icon('close')}</button>
+          <div class="flash-progress"><span>Картки</span><div class="flash-bar"><i style="width:${pct}%"></i></div></div>
+          <span class="flash-count">${Math.min(completed + 1, totalInitial)}/${totalInitial}</span>
         </div>
         <div class="dir-switch-row">
           <span class="dir-switch-label">Напрямок:</span>
@@ -4024,40 +4036,39 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
             ${dirBtn('random', 'Мікс', 'Випадковий напрямок у кожній картці')}
           </div>
         </div>
-        <section class="study-card">
-          ${rev ? `<div class="study-prompt">${escapeHtml(getPromptText(w))}</div>
-            <div class="study-pos">${escapeHtml(w.pos || '')} ${w.src ? `· ${escapeHtml(w.src)}` : ''}</div>`
-          : `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-            <div>
-              <div class="study-word-title">${escapeHtml(w.term)}</div>
-              <div class="study-pos">${escapeHtml(w.pos || '')} ${w.src ? `· ${escapeHtml(w.src)}` : ''}</div>
-            </div>
-            ${speakerBtnHtml(w.term)}
-          </div>`}
-          ${hasC && (!rev || revealed) ? `
-            <button type="button" class="btn-toggle-conj" onclick="toggleConjugation(this)">📖 Відмінювання</button>
-            <div class="conj-box" id="conj-box">
-              <div class="tabs-nav">${conjTabsHtml()}</div>
-              <div id="tense-content" class="tense-content" data-vid="${w.id}"></div>
-            </div>
-          ` : ''}
+        <div class="flash-stack">
+          <section class="flash-card">
+            <div class="flash-top"><span class="flash-tag">${tag}</span>${!rev || revealed ? speakerBtnHtml(w.term) : ''}</div>
+            ${rev && !revealed
+              ? `<div class="flash-word flash-word-uk">${escapeHtml(getPromptText(w))}</div>${w.src ? `<div class="flash-src">${escapeHtml(w.src)}</div>` : ''}`
+              : `<div class="flash-word">${escapeHtml(w.term)}</div>${w.src ? `<div class="flash-src">${escapeHtml(w.src)}</div>` : ''}`}
+            ${hasC && (!rev || revealed) ? `
+              <button type="button" class="btn-toggle-conj" onclick="toggleConjugation(this)">📖 Відмінювання</button>
+              <div class="conj-box" id="conj-box">
+                <div class="tabs-nav">${conjTabsHtml()}</div>
+                <div id="tense-content" class="tense-content" data-vid="${w.id}"></div>
+              </div>
+            ` : ''}
+            ${revealed ? `
+              <div class="flash-meaning"><div class="flash-label">${state.settings.langMode === 'EN_EN' ? 'Тлумачення' : 'Значення'}</div>${meaningBlock}${defBlock}</div>
+              ${exampleBlock}
+              ${w.syn && w.syn.length ? `<div class="flash-syn">Синоніми: <strong>${escapeHtml(w.syn.join(', '))}</strong></div>` : ''}
+            ` : ''}
+          </section>
+        </div>
+        <div class="flash-actions">
           ${!revealed ? `
-            <button type="button" class="btn btn-primary" id="btnRev" style="width:100%; margin-top:18px;">${rev ? 'Показати слово' : 'Показати значення'}</button>
+            <button type="button" class="btn btn-primary" id="btnRev" style="width:100%;">${rev ? 'Показати слово' : 'Показати значення'}</button>
           ` : `
-            <hr class="study-divider">
-            ${rev ? `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;"><div class="study-word-title">${escapeHtml(w.term)}</div>${speakerBtnHtml(w.term)}</div>` : meaningBlock}
-            ${showBothUkAndDef ? `<div class="study-def-row"><div class="study-def">${escapeHtml(w.def)}</div>${speakerBtnHtml(w.def, 'Озвучити значення')}</div>` : ''}
-            ${w.ex ? `<div class="study-example"><div><div>${highlightBracketExample(w.ex)}</div>${w.context_translation ? `<div style="font-family:var(--font-word); font-size:0.85rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(w.context_translation)}</div>` : ''}</div>${speakerBtnHtml(w.ex)}</div>` : ''}
-            ${w.syn && w.syn.length ? `<div class="study-synonyms">Синоніми: <strong>${escapeHtml(w.syn.join(', '))}</strong></div>` : ''}
-            <div class="grade-grid">
+            ${canMarkKnown(w) ? `<button type="button" class="flash-known" id="btnKnown">Вже знаю це слово<span class="g-time">${KNOWN_START_DAYS} дн</span></button>` : ''}
+            <div class="grade-grid flash-grades">
               <button type="button" class="grade-btn grade-again" data-g="again"><span class="g-name">1 · Знову</span><span class="g-time">${previewNextInterval(w, 'again').label}</span></button>
               <button type="button" class="grade-btn grade-hard" data-g="hard"><span class="g-name">2 · Важко</span><span class="g-time">${previewNextInterval(w, 'hard').label}</span></button>
               <button type="button" class="grade-btn grade-good" data-g="good"><span class="g-name">3 · Добре</span><span class="g-time">${previewNextInterval(w, 'good').label}</span></button>
               <button type="button" class="grade-btn grade-easy" data-g="easy"><span class="g-name">4 · Легко</span><span class="g-time">${previewNextInterval(w, 'easy').label}</span></button>
             </div>
-            ${canMarkKnown(w) ? `<button type="button" class="known-btn" id="btnKnown">${icon('checkCheck')}<span>Вже знаю це слово</span><span class="g-time">${KNOWN_START_DAYS} дн</span></button>` : ''}
           `}
-        </section>`;
+        </div>`;
       if (hasC) {
         currentVerbData = w.conj; 
         switchTense('present');

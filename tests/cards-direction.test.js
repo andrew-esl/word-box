@@ -20,14 +20,14 @@ const setup = async (dir) => {
   app.api.state.settings.cardDir = dir;
   return app;
 };
-const front = (html) => html.slice(html.indexOf('<section class="study-card">'));
+const front = (html) => html.slice(html.indexOf('<section class="flash-card">'));
 
 test('За замовчуванням спершу англійське слово', async () => {
   const app = await loadApp();
   assert.equal(app.api.state.settings.cardDir, 'en_uk');
   app.api.state.words = [word()];
   const { container } = openCards(app);
-  assert.match(front(container.innerHTML), /study-word-title">long-term viability/);
+  assert.match(front(container.innerHTML), /flash-word">long-term viability/);
   assert.equal(front(container.innerHTML).includes('довгострокова'), false);
 });
 
@@ -35,18 +35,21 @@ test('UK → EN: спереду значення, слова ще не видн�
   const app = await setup('uk_en');
   const { container, handlers } = openCards(app);
   const f = front(container.innerHTML);
-  assert.match(f, /study-prompt">довгострокова життєздатність/);
+  assert.match(f, /flash-word flash-word-uk">довгострокова життєздатність/);
   assert.equal(f.includes('long-term viability'), false, 'слово не має бути видно до відкриття');
   assert.match(f, /Показати слово/);
   handlers['#btnRev:click']();
-  assert.match(front(container.innerHTML), /study-word-title">long-term viability/);
+  assert.match(front(container.innerHTML), /flash-word">long-term viability/);
 });
 
-test('Мікс: напрямок картки не змінюється при перемальовуванні', async () => {
-  const app = await setup('random');
-  const { container, handlers } = openCards(app);
-  const first = front(container.innerHTML).includes('study-prompt');
-  handlers['#btnRev:click']();
-  const after = front(container.innerHTML);
-  assert.equal(after.includes('study-prompt'), first);
+test('Мікс: напрямок обирається випадково для кожної картки', async () => {
+  const real = Math.random;
+  try {
+    Math.random = () => 0.2;
+    const a = await setup('random');
+    assert.ok(front(openCards(a).container.innerHTML).includes('flash-word-uk'), 'випало «значення → слово»');
+    Math.random = () => 0.9;
+    const b = await setup('random');
+    assert.equal(front(openCards(b).container.innerHTML).includes('flash-word-uk'), false, 'випало «слово → значення»');
+  } finally { Math.random = real; }
 });

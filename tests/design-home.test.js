@@ -69,7 +69,7 @@ test('Навігація внизу: чотири рівні колонки, saf
 
   const markup = HTML.slice(HTML.indexOf('<nav class="nav-tabs">'), HTML.indexOf('</nav>'));
   const tabs = [...markup.matchAll(/data-tab="(\w+)"/g)].map(m => m[1]);
-  assert.deepEqual(tabs, ['study', 'words', 'progress', 'settings'], 'склад вкладок змінився');
+  assert.deepEqual(tabs, ['study', 'modes', 'words', 'progress'], 'склад вкладок змінився (налаштування відкриваються шестірнею в шапці)');
   assert.ok(!/Вчитель/.test(markup), 'вкладки «Вчитель» у застосунку немає');
 
   // Вміст не повинен ховатися під панеллю
@@ -223,7 +223,7 @@ test('Відправка слів з іменем зберігає обидва,
 
 test('Заголовок: з іменем «Bonjour, Олена», без імені просто «Bonjour»', () => {
   const dash = HTML.slice(HTML.indexOf('function renderStudyDashboard'), HTML.indexOf('function startMode'));
-  const m = /<h2 class="greeting-title">([^<]*)<\/h2>/.exec(dash);
+  const m = /<h2 class="greeting-title">([\s\S]*?)<\/h2>/.exec(dash);
   assert.ok(m, 'не знайдено заголовок привітання');
   assert.match(m[1], /userGreetingName\(\) \?/, 'порожнє ім’я не має лишати «Bonjour, » з комою');
   assert.match(m[1], /escapeHtml\(userGreetingName\(\)\)/, 'ім’я йде в HTML і мусить екрануватись');
