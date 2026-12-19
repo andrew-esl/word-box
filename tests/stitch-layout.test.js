@@ -30,17 +30,6 @@ test('«Практика»: кожен режим потрапив рівно в
   assert.match(src, /data-mode="irregular"/, 'неправильні дієслова теж у «Практиці»');
 });
 
-test('Лічильник слів у режимі рахує лише придатні слова', async () => {
-  const app = await loadApp();
-  app.api.state.settings.modePool = 'all';
-  app.api.state.words = [mk('a', { ex: 'I [carry out] tests every day' }), mk('b'), mk('c', { coll: ['make a decision'] })];
-  const count = app.fn('modeWordCount');
-  assert.equal(count('choice'), 3);
-  assert.equal(count('context'), 1);
-  assert.equal(count('collocations'), 1);
-  assert.equal(count('synonyms'), 0);
-});
-
 test('Привітання без імені — просто «Привіт!», без зайвої коми', () => {
   const src = HTML.slice(HTML.indexOf('function renderStudyDashboard'), HTML.indexOf('function renderModesTab'));
   assert.match(src, /userGreetingName\(\) \? `<span>Привіт,<\/span><br>\$\{escapeHtml\(userGreetingName\(\)\)\}!` : 'Привіт!'/);
@@ -108,4 +97,10 @@ test('Картки: кнопки «Показати значення» нема�
   assert.match(src, /Торкніться картки, щоб побачити значення/);
   assert.match(HTML, /@keyframes flash-reveal/);
   assert.match(HTML, /prefers-reduced-motion: reduce\) \{ \.flash-card\.is-revealing/);
+});
+
+test('«Практика»: праворуч у рядках і плитках режимів немає лічильника слів', () => {
+  const src = HTML.slice(HTML.indexOf('function renderModesTab'), HTML.indexOf('function startMode'));
+  assert.equal(/mode-count/.test(src), false);
+  assert.equal(/ сл\./.test(src), false);
 });
