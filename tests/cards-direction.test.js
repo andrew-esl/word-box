@@ -20,7 +20,7 @@ const setup = async (dir) => {
   app.api.state.settings.cardDir = dir;
   return app;
 };
-const front = (html) => html.slice(html.indexOf('<section class="flash-card">'));
+const front = (html) => html.slice(html.indexOf('<section class="flash-card'));
 
 test('За замовчуванням спершу англійське слово', async () => {
   const app = await loadApp();
@@ -37,7 +37,7 @@ test('UK → EN: спереду значення, слова ще не видн�
   const f = front(container.innerHTML);
   assert.match(f, /flash-word flash-word-uk">довгострокова життєздатність/);
   assert.equal(f.includes('long-term viability'), false, 'слово не має бути видно до відкриття');
-  assert.match(f, /Показати слово/);
+  assert.match(f, /Торкніться картки, щоб побачити слово/);
   handlers['#btnRev:click']();
   assert.match(front(container.innerHTML), /flash-word">long-term viability/);
 });
