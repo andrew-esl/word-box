@@ -45,6 +45,10 @@
   --success: #296d46;
   --success-soft: #e8f3ec;
 
+  /* «Картки»: «Знаю» / «Ще раз» / «Важко» — відтінки від --accent-h, а не червоний із зеленим */
+  --cue-yes: var(--accent); --cue-yes-ink: var(--accent-contrast);
+  --cue-no: oklch(0.50 0.115 calc(var(--accent-h) + 160)); --cue-no-ink: #ffffff;
+  --cue-hard: oklch(0.52 0.095 calc(var(--accent-h) + 80)); --cue-hard-ink: #ffffff;
   --st-new: #8a9183;
   --st-learn: #b07c33;
   --st-know: #4d8296;
@@ -82,6 +86,8 @@
     --danger: #e5847c; --danger-soft: #2e1d1a; --on-success: #10241a; --on-danger: #2a1512; --warning: #d9a441; --warning-soft: #2e2415;
     --success: #86d9a5; --success-soft: #1c2a22;
     --st-new: #8d8373; --st-learn: #d9a441; --st-know: #7fb0c2; --st-master: #7ba891;
+    --cue-no: oklch(0.76 0.095 calc(var(--accent-h) + 160)); --cue-no-ink: oklch(0.20 0.02 var(--accent-h));
+    --cue-hard: oklch(0.78 0.085 calc(var(--accent-h) + 80)); --cue-hard-ink: oklch(0.20 0.02 var(--accent-h));
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 }
@@ -94,6 +100,8 @@
   --danger: #e5847c; --danger-soft: #2e1d1a; --on-success: #10241a; --on-danger: #2a1512; --warning: #d9a441; --warning-soft: #2e2415;
   --success: #86d9a5; --success-soft: #1c2a22;
   --st-new: #8d8373; --st-learn: #d9a441; --st-know: #7fb0c2; --st-master: #7ba891;
+    --cue-no: oklch(0.76 0.095 calc(var(--accent-h) + 160)); --cue-no-ink: oklch(0.20 0.02 var(--accent-h));
+    --cue-hard: oklch(0.78 0.085 calc(var(--accent-h) + 80)); --cue-hard-ink: oklch(0.20 0.02 var(--accent-h));
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -705,10 +713,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 
 .flash-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
 .flash-card::after { content: ''; position: absolute; bottom: 18px; padding: 6px 14px; border-radius: var(--radius-pill); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; pointer-events: none; }
-.flash-card[data-swipe="right"]::after { content: attr(data-swipe-label); left: 18px; background: var(--success); color: var(--on-success); opacity: var(--swipe-o, 1); }
-.flash-card[data-swipe="left"]::after { content: attr(data-swipe-label); right: 18px; background: var(--danger); color: var(--on-danger); opacity: var(--swipe-o, 1); }
-.flash-card[data-swipe="right"] { box-shadow: 0 0 0 3px var(--success), 0 12px 28px rgba(0,0,0,0.12); }
-.flash-card[data-swipe="left"] { box-shadow: 0 0 0 3px var(--danger), 0 12px 28px rgba(0,0,0,0.12); }
+.flash-card[data-swipe="right"]::after { content: attr(data-swipe-label); left: 18px; background: var(--cue-yes); color: var(--cue-yes-ink); opacity: var(--swipe-o, 1); }
+.flash-card[data-swipe="left"]::after { content: attr(data-swipe-label); right: 18px; background: var(--cue-no); color: var(--cue-no-ink); opacity: var(--swipe-o, 1); }
+.flash-card[data-swipe="right"] { box-shadow: 0 0 0 3px var(--cue-yes), 0 12px 28px rgba(0,0,0,0.12); }
+.flash-card[data-swipe="left"] { box-shadow: 0 0 0 3px var(--cue-no), 0 12px 28px rgba(0,0,0,0.12); }
 .tap-hint { min-height: 76px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
 .flash-card[role="button"] { cursor: pointer; }
 .flash-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -717,6 +725,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .flash-card.is-revealing .flash-example, .flash-card.is-revealing .flash-syn { animation-delay: .08s; }
 .flash-actions .flash-grades, .flash-actions .flash-known { animation: flash-reveal .32s ease-out .1s both; }
 @media (prefers-reduced-motion: reduce) { .flash-card.is-revealing *, .flash-actions .flash-grades, .flash-actions .flash-known { animation: none !important; } }
+.flash-grades .grade-again { border-bottom-color: var(--cue-no); }
+.flash-grades .grade-hard { border-bottom-color: var(--cue-hard); }
+.swipe-hint span:first-child { color: var(--cue-no); }
+.swipe-hint span:last-child { color: var(--cue-yes); }
 .swipe-hint { display: flex; justify-content: space-between; margin: -6px 10px 10px; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
 
 /* ───────────── Допоміжне до нової структури (шестірня, вкладка «Режими») ───────────── */
@@ -778,6 +790,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     </div>
     <div class="header-controls">
       <button type="button" class="btn btn-sm" id="btnBackToCabinet" style="display:none;">Кабінет</button>
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення"></button>
       <button type="button" class="icon-btn" id="btnSettingsOpen" title="Налаштування" aria-label="Налаштування"></button>
     </div>
   </header>
@@ -785,7 +798,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     <div id="settingsExtras" class="setting-group">
       <div class="setting-row"><div><div class="setting-name">Підказки в режимах</div><div class="setting-hint">Переклад або англійське тлумачення</div></div>
         <div class="lang-switch"><button type="button" id="btnModeUkEn" class="active">UK·EN</button><button type="button" id="btnModeEnEn">EN·EN</button></div></div>
-      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення" hidden></button>
       <div class="setting-row"><div class="setting-name">Акаунт</div><button type="button" class="btn btn-sm" id="btnSignOut" title="Вийти" aria-label="Вийти"></button></div>
     </div>
   </div>
@@ -1184,6 +1196,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 "Дієслова з часами":"Глаголы со временами",
 "У дієсловах ще немає відмінювання":"У глаголов пока нет спряжения",
 "← Ще раз":"← Ещё раз",
+"Увімкнути темну тему":"Включить тёмную тему",
+"Увімкнути світлу тему":"Включить светлую тему",
 "Торкніться картки, щоб побачити значення":"Коснитесь карточки, чтобы увидеть значение",
 "Торкніться картки, щоб побачити слово":"Коснитесь карточки, чтобы увидеть слово",
 "Привіт,":"Привет,",
@@ -2437,7 +2451,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     const set = (id, name) => { const el = document.getElementById(id); if (el) el.innerHTML = icon(name); };
     set('btnTeacherSignOut', 'signOut');
     const tt = document.getElementById('btnTeacherTheme');
-    if (tt) { tt.innerHTML = icon(THEME_ICON[THEME_CYCLE.includes(state.settings.theme) ? state.settings.theme : 'auto']); tt.addEventListener('click', cycleTheme); }
+    if (tt) { tt.addEventListener('click', cycleTheme); syncThemeButton(); }
     const so = document.getElementById('btnTeacherSignOut');
     if (so) so.addEventListener('click', () => signOut());
     const tl = document.getElementById('btnTeacherLearn');
@@ -2997,20 +3011,27 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   }
   /* Кнопка в шапці циклить ту саму настройку, що й список у «Налаштуваннях» —
      одне джерело правди, щоб два місця не розходилися. */
-  const THEME_CYCLE = ['auto', 'light', 'dark'];
-  const THEME_ICON = { auto: 'monitor', light: 'sun', dark: 'moon' };
+  /* Кнопка в шапці — просто світла ↔ темна. «Системна» лишається у «Налаштуваннях»:
+     поки учень не торкнувся кнопки, тема йде за системою. Показуємо значок тієї теми, НА ЯКУ перемкнемо. */
   const THEME_NAME = { auto: 'Системна', light: 'Світла', dark: 'Темна' };
+  function isDarkNow() {
+    const t = state.settings.theme;
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function themeToggleLabel() { return isDarkNow() ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'; }
   function syncThemeButton() {
-    const btn = document.getElementById('btnThemeToggle');
-    if (!btn) return;
-    const t = THEME_CYCLE.includes(state.settings.theme) ? state.settings.theme : 'auto';
-    btn.innerHTML = icon(THEME_ICON[t]);
-    btn.setAttribute('title', `Тема: ${THEME_NAME[t]}`);
-    btn.setAttribute('aria-label', `Тема: ${THEME_NAME[t]}`);
+    ['btnThemeToggle', 'btnTeacherTheme'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.innerHTML = icon(isDarkNow() ? 'sun' : 'moon');
+      btn.setAttribute('title', themeToggleLabel());
+      btn.setAttribute('aria-label', themeToggleLabel());
+    });
   }
   function cycleTheme() {
-    const cur = THEME_CYCLE.indexOf(state.settings.theme);
-    state.settings.theme = THEME_CYCLE[(cur + 1) % THEME_CYCLE.length];
+    state.settings.theme = isDarkNow() ? 'light' : 'dark';
     applyTheme();
     saveLocalStats();
     if (currentTab === 'settings') renderCurrentTab();
