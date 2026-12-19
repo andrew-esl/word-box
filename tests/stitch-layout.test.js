@@ -104,3 +104,24 @@ test('«Практика»: праворуч у рядках і плитках �
   assert.equal(/mode-count/.test(src), false);
   assert.equal(/ сл\./.test(src), false);
 });
+
+test('Тема: кнопка світла ↔ темна стоїть у шапці поруч із шестірнею', async () => {
+  const gear = HTML.indexOf('id="btnSettingsOpen"');
+  const head = HTML.slice(HTML.lastIndexOf('<header', gear), HTML.indexOf('</header>', gear));
+  assert.ok(head.includes('id="btnThemeToggle"') && head.indexOf('id="btnThemeToggle"') < head.indexOf('id="btnSettingsOpen"'));
+  assert.equal(/id="btnThemeToggle"[^>]*hidden/.test(HTML), false);
+  const app = await loadApp();
+  app.api.state.settings.theme = 'light';
+  app.fn('cycleTheme')();
+  assert.equal(app.api.state.settings.theme, 'dark');
+  app.fn('cycleTheme')();
+  assert.equal(app.api.state.settings.theme, 'light', 'два тапи повертають світлу, без «системної» посередині');
+});
+
+test('«Картки»: «Знаю» / «Ще раз» / «Важко» мають кольори від --accent-h, не червоний із зеленим', () => {
+  assert.match(HTML, /--cue-no: oklch\([^)]*var\(--accent-h\) \+ 160/);
+  assert.match(HTML, /--cue-hard: oklch\([^)]*var\(--accent-h\) \+ 80/);
+  assert.match(HTML, /\.flash-grades \.grade-again \{ border-bottom-color: var\(--cue-no\)/);
+  const swipe = HTML.slice(HTML.indexOf('.flash-card[data-swipe="right"]::after'), HTML.indexOf('.swipe-hint {'));
+  assert.equal(/var\(--(success|danger)/.test(swipe), false, 'у свайпі лишились червоний/зелений');
+});
