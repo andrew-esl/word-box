@@ -595,7 +595,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .flash-card .hl-word { background: color-mix(in oklch, var(--flash-ink) 16%, transparent); color: inherit; }
 .flash-actions { display: flex; flex-direction: column; gap: 6px; }
 .flash-known { align-self: center; border: none; background: none; color: var(--text-muted); text-decoration: underline; font: inherit; font-size: 0.88rem; min-height: 44px; cursor: pointer; }
-.flash-known .g-time { margin-left: 6px; font-family: var(--font-mono); font-size: var(--fs-micro); }
+.flash-known .g-time { display: inline-block; text-decoration: none; margin-left: 6px; font-family: var(--font-mono); font-size: var(--fs-micro); }
 .flash-grades { margin-top: 0; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .flash-grades .grade-btn { padding: 8px 2px; }
 .flash-grades .g-name { font-size: 0.78rem; }
@@ -828,6 +828,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * 32. «Картки»: напрямок на вибір (settings.cardDir: en_uk за замовчуванням, uk_en, random), як у «Виборі». Оцінка й розклад не залежать від напрямку.
    * 33. Структура: налаштування — за шестірнею в шапці, внизу вкладки «Сьогодні / Режими / Слова / Прогрес». Колір завжди з --accent-h (вибір кольору працює), без фіксованої палітри.
    * 34. «Картки»: картка-аркуш (колір від акценту, дві «карти» позаду), теги «СТАТУС · частина мови», панель «Значення», приклад з перекладом, дії під карткою. SM-2 і 4 оцінки не змінились.
+   * 35. Вигляд у стилі Stitch: головна (тиждень, «Щоденна практика», «Розминка дня» = 5 питань «Вибору», «Складні слова» = «Вибір» лише зі словами з помилками), вкладка «Практика» з трьома групами режимів і лічильником придатних слів (MODE_WORD_FILTER).
+   * 36. «Картки»: три оцінки — Важко (hard), Ще раз (again, картка повертається через дві), Знаю (good). «Легко» прибрано; для швидкого просування — «Я знаю це слово» (пауза 14 дн). Клавіші 1/2/3.
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -1114,7 +1116,44 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * і заміна довгих фрагментів усередині рядка. Короткі слова міняються лише при точному збігу,
    * щоб не чіпати переклади самих слів учня. Українська лишається вихідною мовою.
    * ========================================================= */
-  const RU_UI = {"Значення":"Значение",
+  const RU_UI = {"Привіт,":"Привет,",
+"Привіт!":"Привет!",
+"Щоденна практика":"Ежедневная практика",
+"На сьогодні все повторено":"На сегодня всё повторено",
+"Спокійне повторення слів, які найкраще закріпити сьогодні.":"Спокойное повторение слов, которые лучше всего закрепить сегодня.",
+"Повторити: # картка":"Повторить: # карточка",
+"Повторити: # картки":"Повторить: # карточки",
+"Повторити: # карток":"Повторить: # карточек",
+"Розминка дня":"Разминка дня",
+"# питань · ~# хв":"# вопросов · ~# мин",
+"Складні слова":"Сложные слова",
+"Складних слів поки немає":"Сложных слов пока нет",
+"# слово з помилками":"# слово с ошибками",
+"# слова з помилками":"# слова с ошибками",
+"# слів з помилками":"# слов с ошибками",
+"Усі теми":"Все темы",
+"Запам’ятовування":"Запоминание",
+"Письмо та аудіювання":"Письмо и аудирование",
+"Граматика та контекст":"Грамматика и контекст",
+"Три форми, окремий тренажер":"Три формы, отдельный тренажёр",
+"# режим":"# режим",
+"# режими":"# режима",
+"# режимів":"# режимов",
+"Я знаю це слово":"Я знаю это слово",
+"пауза # дн":"пауза # дн.",
+"Важко":"Трудно",
+"Ще раз":"Ещё раз",
+"через # картки":"через # карточки",
+"через # год":"через # ч",
+"через # дн":"через # дн.",
+"через # хв":"через # мин",
+"Знаю":"Знаю",
+"Не зовсім.":"Не совсем.",
+"Оберіть англійське слово за значенням":"Выберите английское слово по значению",
+"Оберіть правильне значення слова":"Выберите правильное значение слова",
+"Вибір · # / #":"Выбор · # / #",
+"Картки · # / #":"Карточки · # / #",
+"Значення":"Значение",
 "Тлумачення":"Толкование",
 "Вхід до картотеки":"Вход в картотеку",
 "Увійти":"Войти",
@@ -3101,6 +3140,21 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     return ROUND_SIZES.includes(n) ? n : 10;
   }
 
+  /* Які слова підходять кожному режиму: ті самі умови, що й у самих режимах. Лічильник у «Практиці» показує саме їх. */
+  const MODE_WORD_FILTER = {
+    context: w => Boolean(w.ex),
+    synonyms: w => w.syn && w.syn.length > 0,
+    collocations: w => w.coll && w.coll.length > 0,
+    collfix: w => w.coll && w.coll.length > 0,
+    wordform: w => Boolean(w.wf),
+    sentence: w => Boolean(sentenceTokens(w.ex)),
+    oddword: w => Boolean(w.src)
+  };
+  function modeWordCount(id) {
+    if (id === 'cards') return getDueAndNewQueues().combined.length;
+    const f = MODE_WORD_FILTER[id];
+    return f ? modePoolWords().filter(f).length : modePoolWords().length;
+  }
   function pickStudyWords(count = roundSize(), filterFn = null) {
     const pool = filterFn ? modePoolWords().filter(filterFn) : modePoolWords().slice();
     const now = Date.now();
@@ -3865,7 +3919,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     }
     const maxForecast = Math.max(1, ...daysForecast.map(f => f.count));
 
-    const nm = userGreetingName();
     const streakN = currentStreak();
     const tIdx = mondayIndex(dayDate(todayStr()));
     const weekDots = WEEK_DAYS.map((nmDay, i) => {
@@ -3879,7 +3932,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 
     container.innerHTML = `
       <div class="greet-row">
-        <h2 class="greeting-title"><span>Привіт,</span><br>${nm ? escapeHtml(nm) + '!' : '!'}</h2>
+        <h2 class="greeting-title">${userGreetingName() ? `<span>Привіт,</span><br>${escapeHtml(userGreetingName())}!` : 'Привіт!'}</h2>
         <span class="streak-pill">${icon('flame')}${streakN} ${ukPlural(streakN, 'день', 'дні', 'днів')} поспіль</span>
       </div>
       <section class="panel-card week-card">${weekDots}</section>
@@ -3890,7 +3943,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         <button type="button" class="btn btn-primary hero-start" id="btnMainReview"><span>Почати</span>${icon('arrowRight')}</button>
       </section>
       <div class="quick-grid">
-        <button type="button" class="quick-tile" id="btnWarmup">${icon('zap')}<b>Розминка дня</b><span>Кілька питань · ~2 хв</span></button>
+        <button type="button" class="quick-tile" id="btnWarmup">${icon('zap')}<b>Розминка дня</b><span>5 питань · ~2 хв</span></button>
         <button type="button" class="quick-tile" id="btnHardWords">${icon('flame')}<b>Складні слова</b><span>${hardN} ${ukPlural(hardN, 'слово', 'слова', 'слів')} з помилками</span></button>
       </div>
       <section class="panel-card vocab-card">
@@ -3912,8 +3965,11 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
       </section>
     `;
-    container.querySelector('#btnWarmup').addEventListener('click', () => startMode('choice'));
-    container.querySelector('#btnHardWords').addEventListener('click', () => startMode('cards'));
+    container.querySelector('#btnWarmup').addEventListener('click', () => startMode('warmup'));
+    container.querySelector('#btnHardWords').addEventListener('click', () => {
+      if (!hardN) { showToast('Складних слів поки немає'); return; }
+      startMode('hard');
+    });
     container.querySelector('#btnMainReview').addEventListener('click', () => startMode('cards'));
   }
 
@@ -3924,9 +3980,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     const availableTopics = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
     const focusList = focusTopicList();
     const meta = (id) => MODES_META.find(m => m.id === id);
-    const cnt = `${pool.length} сл.`;
-    const row = (id) => { const m = meta(id); return `<button type="button" class="mode-row" data-mode="${id}"><span class="mode-icon-box">${icon(id)}</span><span class="mode-row-body"><b>${m.name}</b><small>${m.desc}</small></span><span class="mode-count">${cnt}</span></button>`; };
-    const tile = (id) => { const m = meta(id); return `<button type="button" class="mode-tile2" data-mode="${id}"><span class="mode-tile2-top"><span class="mode-icon-box">${icon(id)}</span><span class="mode-count">${cnt}</span></span><b>${m.name}</b><small>${m.desc}</small></button>`; };
+    const row = (id) => { const m = meta(id); return `<button type="button" class="mode-row" data-mode="${id}"><span class="mode-icon-box">${icon(id)}</span><span class="mode-row-body"><b>${m.name}</b><small>${m.desc}</small></span><span class="mode-count">${modeWordCount(id)} сл.</span></button>`; };
+    const tile = (id) => { const m = meta(id); return `<button type="button" class="mode-tile2" data-mode="${id}"><span class="mode-tile2-top"><span class="mode-icon-box">${icon(id)}</span><span class="mode-count">${modeWordCount(id)} сл.</span></span><b>${m.name}</b><small>${m.desc}</small></button>`; };
     const groups = [
       { title: 'Запам’ятовування', ids: ['cards', 'choice', 'blitz', 'pairs'], kind: 'rows' },
       { title: 'Письмо та аудіювання', ids: ['write', 'dictation', 'anagram', 'crossword'], kind: 'tiles' },
@@ -3983,6 +4038,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     else if (modeId === 'cards') runCardsMode(main, restoredState);
     else if (modeId === 'blitz') runBlitzMode(main, restoredState);
     else if (modeId === 'choice') runChoiceMode(main, restoredState);
+    else if (modeId === 'warmup') runChoiceMode(main, null, { count: 5 });
+    else if (modeId === 'hard') runChoiceMode(main, null, { hard: true });
     else if (modeId === 'write') runWriteMode(main, restoredState);
     else if (modeId === 'dictation') runDictationMode(main, restoredState);
     else if (modeId === 'context') runContextMode(main, restoredState);
@@ -4140,7 +4197,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           ${!revealed ? `
             <button type="button" class="btn btn-primary" id="btnRev" style="width:100%;">${rev ? 'Показати слово' : 'Показати значення'}</button>
           ` : `
-            ${canMarkKnown(w) ? `<button type="button" class="flash-known" id="btnKnown">Я знаю це слово</button>` : ''}
+            ${canMarkKnown(w) ? `<button type="button" class="flash-known" id="btnKnown">Я знаю це слово<span class="g-time">пауза ${KNOWN_START_DAYS} дн</span></button>` : ''}
             <div class="grade-grid flash-grades">
               <button type="button" class="grade-btn grade-hard" data-g="hard"><span class="g-name">Важко</span><span class="g-time">через ${previewNextInterval(w, 'hard').label}</span></button>
               <button type="button" class="grade-btn grade-again" data-g="again"><span class="g-name">Ще раз</span><span class="g-time">через 2 картки</span></button>
@@ -4202,7 +4259,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   /* =========================================================
    * 2. РЕЖИМ ВИБІР
    * ========================================================= */
-  function runChoiceMode(container, restored = null) {
+  function runChoiceMode(container, restored = null, roundOpts = null) {
     let qs = [];
     let idx = 0;
     let ansd = false;
@@ -4222,8 +4279,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           if (w) res.push({ word: w, ok: r.ok });
         });
       }
+    } else if (roundOpts && roundOpts.hard) {
+      qs = shuffle(state.words.filter(w => w.l > 0)).slice(0, roundSize());
     } else {
-      qs = pickStudyWords(roundSize());
+      qs = pickStudyWords(roundOpts && roundOpts.count ? roundOpts.count : roundSize());
     }
     if (qs.length === 0 || idx >= qs.length) { exitToDashboard(); return; }
 

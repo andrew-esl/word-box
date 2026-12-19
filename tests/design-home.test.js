@@ -257,8 +257,11 @@ test('Шапка й початок головної мають відступи,
   assert.match(rule('.topic-chips-wrap'), /margin: 2px 0 18px/, 'чипи тем впритул до картки');
   assert.match(rule('.greeting-block'), /margin-bottom: 14px/, 'привітання впритул до поля теми');
   // Порядок: спершу вітаємо, потім пропонуємо вибір теми — інакше фільтр стоїть перед «ким і навіщо»
-  const dash = HTML.slice(HTML.indexOf('function renderStudyDashboard'), HTML.indexOf('function startMode'));
-  assert.ok(dash.indexOf('greeting-block') < dash.indexOf('topic-chips-wrap'), 'вибір тем має бути ПІД привітанням');
+  // Теми переїхали у «Практику»: головна лишається легкою, там же їх і обирають перед режимом
+  const dash = HTML.slice(HTML.indexOf('function renderStudyDashboard'), HTML.indexOf('function renderModesTab'));
+  const prac = HTML.slice(HTML.indexOf('function renderModesTab'), HTML.indexOf('function startMode'));
+  assert.ok(!dash.includes('topic-chips'), 'на головній вибору тем більше немає');
+  assert.ok(prac.indexOf('greet-row') < prac.indexOf('topic-chips'), 'у «Практиці» теми під заголовком');
   const gap = /gap: (\d+)px/.exec(rule('.app-header'));
   assert.ok(gap && Number(gap[1]) >= 16, 'логотип і перемикачі в шапці надто близько');
   // Підпис автора ховаємо на всіх телефонах: він і робив шапку тісною

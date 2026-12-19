@@ -24,7 +24,7 @@ test('Нове слово: після «Показати значення» є �
   const { container, handlers } = openCards(app);
   assert.equal(container.innerHTML.includes('id="btnKnown"'), false, 'до відкриття значення кнопки немає');
   handlers['#btnRev:click']();
-  assert.match(container.innerHTML, /id="btnKnown"[\s\S]*Вже знаю це слово[\s\S]*14 дн/);
+  assert.match(container.innerHTML, /id="btnKnown"[\s\S]*Я знаю це слово[\s\S]*14 дн/);
 });
 
 test('«Вже знаю»: пауза 14 днів, статус «Знаю», картка зникає з колоди', async () => {
