@@ -636,7 +636,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .mode-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mode-row-body b { font-size: 1rem; }
 .mode-row-body small, .mode-tile2 small { font-size: 0.78rem; color: var(--text-muted); line-height: 1.3; }
-.mode-count { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); font-family: var(--font-mono); }
 .mode-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mode-tile2 { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; cursor: pointer; font-family: var(--font-ui); color: var(--text-main); }
 .mode-tile2 b { font-size: 1rem; margin-top: 8px; }
@@ -3221,11 +3220,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     sentence: w => Boolean(sentenceTokens(w.ex)),
     oddword: w => Boolean(w.src)
   };
-  function modeWordCount(id) {
-    if (id === 'cards') return getDueAndNewQueues().combined.length;
-    const f = MODE_WORD_FILTER[id];
-    return f ? modePoolWords().filter(f).length : modePoolWords().length;
-  }
   function pickStudyWords(count = roundSize(), filterFn = null) {
     const pool = filterFn ? modePoolWords().filter(filterFn) : modePoolWords().slice();
     const now = Date.now();
@@ -4053,8 +4047,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     const availableTopics = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
     const focusList = focusTopicList();
     const meta = (id) => MODES_META.find(m => m.id === id);
-    const row = (id) => { const m = meta(id); return `<button type="button" class="mode-row" data-mode="${id}"><span class="mode-icon-box">${icon(id)}</span><span class="mode-row-body"><b>${m.name}</b><small>${m.desc}</small></span><span class="mode-count">${modeWordCount(id)} сл.</span></button>`; };
-    const tile = (id) => { const m = meta(id); return `<button type="button" class="mode-tile2" data-mode="${id}"><span class="mode-tile2-top"><span class="mode-icon-box">${icon(id)}</span><span class="mode-count">${modeWordCount(id)} сл.</span></span><b>${m.name}</b><small>${m.desc}</small></button>`; };
+    const row = (id) => { const m = meta(id); return `<button type="button" class="mode-row" data-mode="${id}"><span class="mode-icon-box">${icon(id)}</span><span class="mode-row-body"><b>${m.name}</b><small>${m.desc}</small></span></button>`; };
+    const tile = (id) => { const m = meta(id); return `<button type="button" class="mode-tile2" data-mode="${id}"><span class="mode-tile2-top"><span class="mode-icon-box">${icon(id)}</span></span><b>${m.name}</b><small>${m.desc}</small></button>`; };
     const groups = [
       { title: 'Запам’ятовування', ids: ['cards', 'choice', 'blitz', 'pairs'], kind: 'rows' },
       { title: 'Письмо та аудіювання', ids: ['write', 'dictation', 'anagram', 'crossword'], kind: 'tiles' },
@@ -4083,7 +4077,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </section>`).join('')}
       <section class="mode-group">
         <div class="mode-group-head"><h3>Окремі тренажери</h3><span>2 режими</span></div>
-        <div class="mode-rows"><button type="button" class="mode-row" id="btnConjTrainer" ${conjN ? '' : 'disabled'}><span class="mode-icon-box">${icon('wordform')}</span><span class="mode-row-body"><b>Тренажер відмінювання</b><small>${conjN ? 'Дієслова з часами' : 'У дієсловах ще немає відмінювання'}</small></span><span class="mode-count">${conjN} сл.</span></button>
+        <div class="mode-rows"><button type="button" class="mode-row" id="btnConjTrainer" ${conjN ? '' : 'disabled'}><span class="mode-icon-box">${icon('wordform')}</span><span class="mode-row-body"><b>Тренажер відмінювання</b><small>${conjN ? 'Дієслова з часами' : 'У дієсловах ще немає відмінювання'}</small></span></button>
         <button type="button" class="mode-row" data-mode="irregular"><span class="mode-icon-box">${icon('collocations')}</span><span class="mode-row-body"><b>Неправильні дієслова</b><small>Три форми, окремий тренажер</small></span></button></div>
       </section>
     `;
