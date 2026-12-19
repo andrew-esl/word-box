@@ -45,6 +45,10 @@
   --success: #296d46;
   --success-soft: #e8f3ec;
 
+  /* «Картки»: «Знаю» / «Ще раз» / «Важко» — відтінки від --accent-h, а не червоний із зеленим */
+  --cue-yes: var(--accent); --cue-yes-ink: var(--accent-contrast);
+  --cue-no: oklch(0.50 0.115 calc(var(--accent-h) + 160)); --cue-no-ink: #ffffff;
+  --cue-hard: oklch(0.52 0.095 calc(var(--accent-h) + 80)); --cue-hard-ink: #ffffff;
   --st-new: #8a9183;
   --st-learn: #b07c33;
   --st-know: #4d8296;
@@ -82,6 +86,8 @@
     --danger: #e5847c; --danger-soft: #2e1d1a; --on-success: #10241a; --on-danger: #2a1512; --warning: #d9a441; --warning-soft: #2e2415;
     --success: #86d9a5; --success-soft: #1c2a22;
     --st-new: #8d8373; --st-learn: #d9a441; --st-know: #7fb0c2; --st-master: #7ba891;
+    --cue-no: oklch(0.76 0.095 calc(var(--accent-h) + 160)); --cue-no-ink: oklch(0.20 0.02 var(--accent-h));
+    --cue-hard: oklch(0.78 0.085 calc(var(--accent-h) + 80)); --cue-hard-ink: oklch(0.20 0.02 var(--accent-h));
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 }
@@ -94,6 +100,8 @@
   --danger: #e5847c; --danger-soft: #2e1d1a; --on-success: #10241a; --on-danger: #2a1512; --warning: #d9a441; --warning-soft: #2e2415;
   --success: #86d9a5; --success-soft: #1c2a22;
   --st-new: #8d8373; --st-learn: #d9a441; --st-know: #7fb0c2; --st-master: #7ba891;
+    --cue-no: oklch(0.76 0.095 calc(var(--accent-h) + 160)); --cue-no-ink: oklch(0.20 0.02 var(--accent-h));
+    --cue-hard: oklch(0.78 0.085 calc(var(--accent-h) + 80)); --cue-hard-ink: oklch(0.20 0.02 var(--accent-h));
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -636,7 +644,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .mode-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mode-row-body b { font-size: 1rem; }
 .mode-row-body small, .mode-tile2 small { font-size: 0.78rem; color: var(--text-muted); line-height: 1.3; }
-.mode-count { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); font-family: var(--font-mono); }
 .mode-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mode-tile2 { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; cursor: pointer; font-family: var(--font-ui); color: var(--text-main); }
 .mode-tile2 b { font-size: 1rem; margin-top: 8px; }
@@ -706,10 +713,22 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 
 .flash-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
 .flash-card::after { content: ''; position: absolute; bottom: 18px; padding: 6px 14px; border-radius: var(--radius-pill); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; pointer-events: none; }
-.flash-card[data-swipe="right"]::after { content: attr(data-swipe-label); left: 18px; background: var(--success); color: var(--on-success); opacity: var(--swipe-o, 1); }
-.flash-card[data-swipe="left"]::after { content: attr(data-swipe-label); right: 18px; background: var(--danger); color: var(--on-danger); opacity: var(--swipe-o, 1); }
-.flash-card[data-swipe="right"] { box-shadow: 0 0 0 3px var(--success), 0 12px 28px rgba(0,0,0,0.12); }
-.flash-card[data-swipe="left"] { box-shadow: 0 0 0 3px var(--danger), 0 12px 28px rgba(0,0,0,0.12); }
+.flash-card[data-swipe="right"]::after { content: attr(data-swipe-label); left: 18px; background: var(--cue-yes); color: var(--cue-yes-ink); opacity: var(--swipe-o, 1); }
+.flash-card[data-swipe="left"]::after { content: attr(data-swipe-label); right: 18px; background: var(--cue-no); color: var(--cue-no-ink); opacity: var(--swipe-o, 1); }
+.flash-card[data-swipe="right"] { box-shadow: 0 0 0 3px var(--cue-yes), 0 12px 28px rgba(0,0,0,0.12); }
+.flash-card[data-swipe="left"] { box-shadow: 0 0 0 3px var(--cue-no), 0 12px 28px rgba(0,0,0,0.12); }
+.tap-hint { min-height: 76px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+.flash-card[role="button"] { cursor: pointer; }
+.flash-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@keyframes flash-reveal { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+.flash-card.is-revealing .flash-meaning, .flash-card.is-revealing .flash-example, .flash-card.is-revealing .flash-syn, .flash-card.is-revealing .flash-word { animation: flash-reveal .38s cubic-bezier(.2,.8,.2,1) both; }
+.flash-card.is-revealing .flash-example, .flash-card.is-revealing .flash-syn { animation-delay: .08s; }
+.flash-actions .flash-grades, .flash-actions .flash-known { animation: flash-reveal .32s ease-out .1s both; }
+@media (prefers-reduced-motion: reduce) { .flash-card.is-revealing *, .flash-actions .flash-grades, .flash-actions .flash-known { animation: none !important; } }
+.flash-grades .grade-again { border-bottom-color: var(--cue-no); }
+.flash-grades .grade-hard { border-bottom-color: var(--cue-hard); }
+.swipe-hint span:first-child { color: var(--cue-no); }
+.swipe-hint span:last-child { color: var(--cue-yes); }
 .swipe-hint { display: flex; justify-content: space-between; margin: -6px 10px 10px; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
 
 /* ───────────── Допоміжне до нової структури (шестірня, вкладка «Режими») ───────────── */
@@ -771,6 +790,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     </div>
     <div class="header-controls">
       <button type="button" class="btn btn-sm" id="btnBackToCabinet" style="display:none;">Кабінет</button>
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення"></button>
       <button type="button" class="icon-btn" id="btnSettingsOpen" title="Налаштування" aria-label="Налаштування"></button>
     </div>
   </header>
@@ -778,7 +798,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     <div id="settingsExtras" class="setting-group">
       <div class="setting-row"><div><div class="setting-name">Підказки в режимах</div><div class="setting-hint">Переклад або англійське тлумачення</div></div>
         <div class="lang-switch"><button type="button" id="btnModeUkEn" class="active">UK·EN</button><button type="button" id="btnModeEnEn">EN·EN</button></div></div>
-      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення" hidden></button>
       <div class="setting-row"><div class="setting-name">Акаунт</div><button type="button" class="btn btn-sm" id="btnSignOut" title="Вийти" aria-label="Вийти"></button></div>
     </div>
   </div>
@@ -1177,6 +1196,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 "Дієслова з часами":"Глаголы со временами",
 "У дієсловах ще немає відмінювання":"У глаголов пока нет спряжения",
 "← Ще раз":"← Ещё раз",
+"Увімкнути темну тему":"Включить тёмную тему",
+"Увімкнути світлу тему":"Включить светлую тему",
+"Торкніться картки, щоб побачити значення":"Коснитесь карточки, чтобы увидеть значение",
+"Торкніться картки, щоб побачити слово":"Коснитесь карточки, чтобы увидеть слово",
 "Привіт,":"Привет,",
 "Привіт!":"Привет!",
 "Щоденна практика":"Ежедневная практика",
@@ -2428,7 +2451,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     const set = (id, name) => { const el = document.getElementById(id); if (el) el.innerHTML = icon(name); };
     set('btnTeacherSignOut', 'signOut');
     const tt = document.getElementById('btnTeacherTheme');
-    if (tt) { tt.innerHTML = icon(THEME_ICON[THEME_CYCLE.includes(state.settings.theme) ? state.settings.theme : 'auto']); tt.addEventListener('click', cycleTheme); }
+    if (tt) { tt.addEventListener('click', cycleTheme); syncThemeButton(); }
     const so = document.getElementById('btnTeacherSignOut');
     if (so) so.addEventListener('click', () => signOut());
     const tl = document.getElementById('btnTeacherLearn');
@@ -2988,20 +3011,27 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   }
   /* Кнопка в шапці циклить ту саму настройку, що й список у «Налаштуваннях» —
      одне джерело правди, щоб два місця не розходилися. */
-  const THEME_CYCLE = ['auto', 'light', 'dark'];
-  const THEME_ICON = { auto: 'monitor', light: 'sun', dark: 'moon' };
+  /* Кнопка в шапці — просто світла ↔ темна. «Системна» лишається у «Налаштуваннях»:
+     поки учень не торкнувся кнопки, тема йде за системою. Показуємо значок тієї теми, НА ЯКУ перемкнемо. */
   const THEME_NAME = { auto: 'Системна', light: 'Світла', dark: 'Темна' };
+  function isDarkNow() {
+    const t = state.settings.theme;
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function themeToggleLabel() { return isDarkNow() ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'; }
   function syncThemeButton() {
-    const btn = document.getElementById('btnThemeToggle');
-    if (!btn) return;
-    const t = THEME_CYCLE.includes(state.settings.theme) ? state.settings.theme : 'auto';
-    btn.innerHTML = icon(THEME_ICON[t]);
-    btn.setAttribute('title', `Тема: ${THEME_NAME[t]}`);
-    btn.setAttribute('aria-label', `Тема: ${THEME_NAME[t]}`);
+    ['btnThemeToggle', 'btnTeacherTheme'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.innerHTML = icon(isDarkNow() ? 'sun' : 'moon');
+      btn.setAttribute('title', themeToggleLabel());
+      btn.setAttribute('aria-label', themeToggleLabel());
+    });
   }
   function cycleTheme() {
-    const cur = THEME_CYCLE.indexOf(state.settings.theme);
-    state.settings.theme = THEME_CYCLE[(cur + 1) % THEME_CYCLE.length];
+    state.settings.theme = isDarkNow() ? 'light' : 'dark';
     applyTheme();
     saveLocalStats();
     if (currentTab === 'settings') renderCurrentTab();
@@ -3211,11 +3241,6 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     sentence: w => Boolean(sentenceTokens(w.ex)),
     oddword: w => Boolean(w.src)
   };
-  function modeWordCount(id) {
-    if (id === 'cards') return getDueAndNewQueues().combined.length;
-    const f = MODE_WORD_FILTER[id];
-    return f ? modePoolWords().filter(f).length : modePoolWords().length;
-  }
   function pickStudyWords(count = roundSize(), filterFn = null) {
     const pool = filterFn ? modePoolWords().filter(filterFn) : modePoolWords().slice();
     const now = Date.now();
@@ -4043,8 +4068,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     const availableTopics = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
     const focusList = focusTopicList();
     const meta = (id) => MODES_META.find(m => m.id === id);
-    const row = (id) => { const m = meta(id); return `<button type="button" class="mode-row" data-mode="${id}"><span class="mode-icon-box">${icon(id)}</span><span class="mode-row-body"><b>${m.name}</b><small>${m.desc}</small></span><span class="mode-count">${modeWordCount(id)} сл.</span></button>`; };
-    const tile = (id) => { const m = meta(id); return `<button type="button" class="mode-tile2" data-mode="${id}"><span class="mode-tile2-top"><span class="mode-icon-box">${icon(id)}</span><span class="mode-count">${modeWordCount(id)} сл.</span></span><b>${m.name}</b><small>${m.desc}</small></button>`; };
+    const row = (id) => { const m = meta(id); return `<button type="button" class="mode-row" data-mode="${id}"><span class="mode-icon-box">${icon(id)}</span><span class="mode-row-body"><b>${m.name}</b><small>${m.desc}</small></span></button>`; };
+    const tile = (id) => { const m = meta(id); return `<button type="button" class="mode-tile2" data-mode="${id}"><span class="mode-tile2-top"><span class="mode-icon-box">${icon(id)}</span></span><b>${m.name}</b><small>${m.desc}</small></button>`; };
     const groups = [
       { title: 'Запам’ятовування', ids: ['cards', 'choice', 'blitz', 'pairs'], kind: 'rows' },
       { title: 'Письмо та аудіювання', ids: ['write', 'dictation', 'anagram', 'crossword'], kind: 'tiles' },
@@ -4073,7 +4098,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </section>`).join('')}
       <section class="mode-group">
         <div class="mode-group-head"><h3>Окремі тренажери</h3><span>2 режими</span></div>
-        <div class="mode-rows"><button type="button" class="mode-row" id="btnConjTrainer" ${conjN ? '' : 'disabled'}><span class="mode-icon-box">${icon('wordform')}</span><span class="mode-row-body"><b>Тренажер відмінювання</b><small>${conjN ? 'Дієслова з часами' : 'У дієсловах ще немає відмінювання'}</small></span><span class="mode-count">${conjN} сл.</span></button>
+        <div class="mode-rows"><button type="button" class="mode-row" id="btnConjTrainer" ${conjN ? '' : 'disabled'}><span class="mode-icon-box">${icon('wordform')}</span><span class="mode-row-body"><b>Тренажер відмінювання</b><small>${conjN ? 'Дієслова з часами' : 'У дієсловах ще немає відмінювання'}</small></span></button>
         <button type="button" class="mode-row" data-mode="irregular"><span class="mode-icon-box">${icon('collocations')}</span><span class="mode-row-body"><b>Неправильні дієслова</b><small>Три форми, окремий тренажер</small></span></button></div>
       </section>
     `;
@@ -4191,6 +4216,14 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       saveActiveSessionProgress();
     }
 
+    let justRevealed = false;
+    function reveal() {
+      if (revealed) return;
+      revealed = true; justRevealed = true;
+      renderCard();
+      justRevealed = false;
+    }
+
     function cardRev(w) {
       if (dirs.has(w.id)) return dirs.get(w.id);
       const d = state.settings.cardDir || 'en_uk';
@@ -4243,7 +4276,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           </div>
         </div>
         <div class="flash-stack">
-          <section class="flash-card">
+          <section class="flash-card${justRevealed ? ' is-revealing' : ''}"${revealed ? '' : ` id="btnRev" role="button" tabindex="0" aria-label="${rev ? 'Показати слово' : 'Показати значення'}"`}>
             <div class="flash-top"><span class="flash-tag">${tag}</span>${!rev || revealed ? speakerBtnHtml(w.term) : ''}</div>
             ${rev && !revealed
               ? `<div class="flash-word flash-word-uk">${escapeHtml(getPromptText(w))}</div>${w.src ? `<div class="flash-src">${escapeHtml(w.src)}</div>` : ''}`
@@ -4265,7 +4298,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         <div class="swipe-hint" aria-hidden="true"><span>← Ще раз</span><span>Знаю →</span></div>
         <div class="flash-actions">
           ${!revealed ? `
-            <button type="button" class="btn btn-primary" id="btnRev" style="width:100%;">${rev ? 'Показати слово' : 'Показати значення'}</button>
+            <div class="tap-hint">${rev ? 'Торкніться картки, щоб побачити слово' : 'Торкніться картки, щоб побачити значення'}</div>
           ` : `
             ${canMarkKnown(w) ? `<button type="button" class="flash-known" id="btnKnown">Я знаю це слово<span class="g-time">пауза ${KNOWN_START_DAYS} дн</span></button>` : ''}
             <div class="grade-grid flash-grades">
@@ -4284,7 +4317,13 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       const cardEl = container.querySelector('.flash-card');
       if (cardEl) attachSwipe(cardEl);
       if (!revealed) {
-        container.querySelector('#btnRev').addEventListener('click', () => { revealed = true; renderCard(); });
+        const revealEl = container.querySelector('#btnRev');
+        revealEl.addEventListener('click', (e) => {
+          if (e && e.target && e.target.closest && e.target.closest('button, a')) return;   // озвучення тощо
+          if (revealEl._dragged) { revealEl._dragged = false; return; }                       // це був свайп, а не тап
+          reveal();
+        });
+        revealEl.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); reveal(); } });
       } else {
         container.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => grade(b.dataset.g)));
         const knownBtn = container.querySelector('#btnKnown');
@@ -4300,6 +4339,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       let sx = 0, sy = 0, dx = 0, id = null, active = false, locked = false, done = false;
       const settle = () => { el.style.transition = 'transform .18s ease-out'; el.style.transform = ''; el.removeAttribute('data-swipe'); };
       el.addEventListener('pointerdown', (e) => {
+        el._dragged = false;
         if (done || (e.target && e.target.closest && e.target.closest('button, a, .conj-box'))) return;
         active = true; locked = false; dx = 0; sx = e.clientX; sy = e.clientY; id = e.pointerId;
       });
@@ -4309,7 +4349,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         if (!locked) {
           if (Math.abs(my) > 12 && Math.abs(my) > Math.abs(mx)) { active = false; return; }   // це прокрутка сторінки
           if (Math.abs(mx) < 8) return;
-          locked = true;
+          locked = true; el._dragged = true;
           try { el.setPointerCapture(id); } catch (err) {}
           el.style.transition = 'none';
         }
@@ -4363,7 +4403,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'ArrowRight') { e.preventDefault(); grade('good'); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); grade('again'); }
-      else if (!revealed && e.key === 'Enter') { e.preventDefault(); revealed = true; renderCard(); }
+      else if (!revealed && e.key === 'Enter') { e.preventDefault(); reveal(); }
       else if (revealed) {
         if (e.key === '1') grade('hard');
         else if (e.key === '2') grade('again');

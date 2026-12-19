@@ -65,10 +65,10 @@ test('Вправи: не більше за ліміт, лише обрані ч�
   assert.equal(few.length, 6, 'форм менше, ніж ліміт — вправ стільки, скільки є');
 });
 
-test('Кнопка тренажера: у «Практиці», з лічильником дієслів, неактивна без відмінювання', async () => {
+test('Кнопка тренажера: у «Практиці», активна, неактивна без відмінювання', async () => {
   const a = await setup();
   const html = () => { const el = a.el('x'); a.fn('renderModesTab')(el); return el.innerHTML; };
-  assert.match(html(), /id="btnConjTrainer"[^>]*>.*Тренажер відмінювання.*<span class="mode-count">2 сл\.</s, 'кнопка є одразу, рахує всі дієслова з відмінюванням');
+  assert.match(html(), /id="btnConjTrainer"(?![^>]*disabled)[^>]*>.*Тренажер відмінювання/s, 'кнопка є одразу й активна, поки є дієслова з відмінюванням');
   a.api.state.words.forEach(w => { w.conj = null; });
   assert.match(html(), /id="btnConjTrainer" disabled/, 'немає відмінювання → кнопка неактивна');
   a.api.fn("(wordFilterPos = 'all')");
