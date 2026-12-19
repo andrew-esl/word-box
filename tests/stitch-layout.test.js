@@ -100,3 +100,12 @@ test('Свайп: вправо — «Знаю» (good), вліво — «Ще р
   assert.match(HTML, /e\.key === 'ArrowLeft'[^;]*;\s*grade\('again'\)/);
   assert.match(HTML, /\.flash-card \{[^}]*touch-action: pan-y/, 'свайп не повинен блокувати вертикальну прокрутку');
 });
+
+test('Картки: кнопки «Показати значення» немає; значення відкривається тапом по картці', () => {
+  const src = HTML.slice(HTML.indexOf('function renderCard()'), HTML.indexOf('function known()'));
+  assert.equal(/<button[^>]*id="btnRev"/.test(src), false, 'повернулась кнопка');
+  assert.match(src, /class="flash-card\$\{justRevealed[^"]*"\$\{revealed \? '' : ` id="btnRev" role="button" tabindex="0"/);
+  assert.match(src, /Торкніться картки, щоб побачити значення/);
+  assert.match(HTML, /@keyframes flash-reveal/);
+  assert.match(HTML, /prefers-reduced-motion: reduce\) \{ \.flash-card\.is-revealing/);
+});
