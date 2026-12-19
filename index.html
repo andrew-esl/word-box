@@ -567,6 +567,119 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .empty-state { text-align: center; padding: 38px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .empty-title { font-family: var(--font-word); font-size: 1.45rem; font-weight: 600; }
 .empty-desc { color: var(--text-muted); max-width: 460px; font-size: 0.9375rem; }
+
+.flash-head { gap: 14px; }
+.flash-progress { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; color: var(--text-muted); }
+.flash-bar { height: 6px; border-radius: var(--radius-pill); background: var(--bg-elevated); overflow: hidden; }
+.flash-bar i { display: block; height: 100%; background: var(--accent); border-radius: var(--radius-pill); transition: width .25s; }
+.flash-count { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+/* картка-«аркуш»: колір виводиться з акцентного відтінку, тож вибір кольору застосунку працює й тут */
+.flash-stack { position: relative; margin: 6px 6px 18px; }
+.flash-stack::before, .flash-stack::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); z-index: 0; }
+.flash-stack::before { background: var(--flash-back-1); transform: rotate(-2.2deg) translateY(8px); }
+.flash-stack::after { background: var(--flash-back-2); transform: rotate(1.6deg) translateY(4px); }
+.flash-card { position: relative; z-index: 1; background: var(--flash-bg); color: var(--flash-ink); border-radius: var(--radius-card); padding: 22px 20px 20px; min-height: 280px; box-shadow: 0 12px 28px rgba(0,0,0,0.12); display: flex; flex-direction: column; gap: 10px; }
+.flash-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
+.flash-tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
+.flash-card .btn-icon { background: transparent; border-color: var(--flash-ink); color: var(--flash-ink); }
+.flash-word { font-family: var(--font-word); font-size: 2.3rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; margin-top: 18px; overflow-wrap: anywhere; }
+.flash-word-uk { font-size: 1.8rem; }
+.flash-src { font-size: 0.78rem; opacity: 0.7; }
+.flash-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; }
+.flash-meaning { background: var(--flash-panel); border-radius: var(--radius); padding: 12px 14px; margin-top: 8px; }
+.flash-meaning .study-meaning, .flash-meaning .study-meaning-row .study-meaning { color: var(--flash-ink); font-size: 1.3rem; margin-bottom: 0; }
+.flash-def { font-size: 0.88rem; opacity: 0.85; margin-top: 4px; }
+.flash-example { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border-top: 1px solid color-mix(in oklch, var(--flash-ink) 28%, transparent); padding-top: 14px; margin-top: 8px; font-family: var(--font-word); font-size: 1.1rem; line-height: 1.4; }
+.flash-example-tr { font-family: var(--font-ui); font-size: 0.82rem; opacity: 0.75; margin-top: 4px; }
+.flash-syn { font-size: 0.85rem; opacity: 0.85; }
+.flash-card .hl-word { background: color-mix(in oklch, var(--flash-ink) 16%, transparent); color: inherit; }
+.flash-actions { display: flex; flex-direction: column; gap: 6px; }
+.flash-known { align-self: center; border: none; background: none; color: var(--text-muted); text-decoration: underline; font: inherit; font-size: 0.88rem; min-height: 44px; cursor: pointer; }
+.flash-known .g-time { display: inline-block; text-decoration: none; margin-left: 6px; font-family: var(--font-mono); font-size: var(--fs-micro); }
+.flash-grades { margin-top: 0; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.flash-grades .grade-btn { padding: 8px 2px; }
+.flash-grades .g-name { font-size: 0.78rem; }
+.flash-grades .g-time { font-size: 0.68rem; }
+/* ───────────── Стиль «Stitch»: колір завжди від --accent-h ───────────── */
+:root { --flash-bg: var(--bg-card); --flash-ink: var(--text-main); --flash-panel: var(--accent-soft); --flash-back-1: var(--bg-elevated); --flash-back-2: var(--border); }
+.nav-tabs-inner { background: var(--bg-card); box-shadow: 0 10px 28px rgba(0,0,0,0.14); border: 1px solid var(--border); }
+.nav-tab { color: var(--text-muted); opacity: 1; }
+.nav-tab.active { background: var(--accent-soft); color: var(--accent); }
+.greet-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+.greet-row .greeting-title { font-size: 1.9rem; line-height: 1.15; }
+.streak-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.78rem; padding: 7px 12px; border-radius: var(--radius-pill); margin-top: 6px; white-space: nowrap; }
+.streak-pill .icon { width: 16px; height: 16px; }
+.streak-pill.plain { background: var(--bg-elevated); color: var(--text-muted); font-weight: 600; }
+.week-card { display: flex; justify-content: space-between; padding: 14px 16px; margin-bottom: 14px; }
+.wk-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wk-name { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+.wk-dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-elevated); color: var(--accent-contrast); }
+.wk-dot .icon { width: 17px; height: 17px; }
+.wk-dot[data-st="done"], .wk-dot[data-st="today-done"] { background: var(--accent); }
+.wk-dot[data-st="today"] { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.wk-dot[data-st="missed"] { background: var(--bg-elevated); }
+.wk-dot[data-st="future"] { background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
+.hero-card { margin-bottom: 14px; }
+.hero-top { display: flex; align-items: center; justify-content: space-between; }
+.hero-bell { color: var(--accent); display: flex; }
+.hero-title { font-family: var(--font-word); font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin: 10px 0 8px; color: var(--text-main); }
+.hero-sub { font-size: var(--fs-small); color: var(--text-muted); line-height: 1.45; margin-bottom: 16px; }
+.hero-start { width: 100%; min-height: 52px; gap: 8px; font-size: 1rem; }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.quick-tile { text-align: left; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; font-family: var(--font-ui); color: var(--text-main); }
+.quick-tile .icon { width: 22px; height: 22px; color: var(--accent); margin-bottom: 8px; }
+.quick-tile b { font-size: 0.95rem; }
+.quick-tile span { font-size: 0.78rem; color: var(--text-muted); }
+.mode-group { margin-top: 20px; }
+.mode-group-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.mode-group-head h3 { font-family: var(--font-word); font-size: 1.15rem; font-weight: 700; }
+.mode-group-head span { font-size: 0.75rem; color: var(--text-muted); }
+.mode-rows { display: flex; flex-direction: column; gap: 10px; }
+.mode-row { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px 14px; cursor: pointer; font-family: var(--font-ui); color: var(--text-main); min-height: 64px; }
+.mode-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mode-row-body b { font-size: 1rem; }
+.mode-row-body small, .mode-tile2 small { font-size: 0.78rem; color: var(--text-muted); line-height: 1.3; }
+.mode-count { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); font-family: var(--font-mono); }
+.mode-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode-tile2 { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; cursor: pointer; font-family: var(--font-ui); color: var(--text-main); }
+.mode-tile2 b { font-size: 1rem; margin-top: 8px; }
+.mode-tile2-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.topic-chips { margin-bottom: 12px; }
+.sess-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.sess-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+.sess-spacer { width: 40px; }
+.flash-bar { margin-bottom: 14px; }
+.flash-word { text-align: center; margin-top: 8px; }
+.flash-src { text-align: center; }
+.flash-card { box-shadow: 0 8px 22px rgba(0,0,0,0.08); border: 1px solid var(--border); min-height: 300px; }
+.flash-tag { background: var(--bg-elevated); border-radius: var(--radius-pill); padding: 6px 12px; letter-spacing: 0.08em; font-size: 0.68rem; opacity: 1; color: var(--text-muted); }
+.flash-grades { grid-template-columns: repeat(3, 1fr); }
+.flash-grades .grade-good { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.flash-grades .grade-good .g-time { color: var(--accent-contrast); opacity: 0.85; }
+.flash-grades .g-name { font-size: 0.9rem; }
+.q-top { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.pos-chip { background: var(--bg-elevated); color: var(--text-muted); font-size: 0.72rem; font-weight: 700; padding: 5px 12px; border-radius: var(--radius-pill); }
+.answer-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: var(--radius); font-size: 0.92rem; line-height: 1.4; }
+.answer-note > .icon { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; }
+.answer-note > div { flex: 1; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-word); }
+.answer-note b { font-family: var(--font-ui); }
+.answer-note.ok { background: var(--success-soft); }
+.answer-note.err { background: var(--danger-soft); }
+/* ───────────── Допоміжне до нової структури (шестірня, вкладка «Режими») ───────────── */
+[hidden] { display: none !important; }
+.setting-name { font-weight: 600; }
+.setting-hint { font-size: 0.8125rem; color: var(--text-muted); }
+#btnSignOut::after { content: 'Вийти'; margin-left: 6px; font-weight: 600; }
+.day-label { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-main); }
+.day-label i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.day-label b { flex: 1; border-top: 2px dashed var(--border); height: 0; }
+.greeting-title em { font-style: italic; color: var(--accent); }
+/* нижня панель: темна «капсула» кольору акценту, активна вкладка — світла таблетка */
+.nav-tabs { background: transparent; border-top: none; padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.nav-tabs-inner { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 6px; box-shadow: 0 14px 30px rgba(0,0,0,0.22); pointer-events: auto; }
+.nav-tab { min-height: 54px; border-radius: var(--radius-pill); color: var(--text-muted); opacity: 1; font-size: 0.7rem; }
+.nav-tab.active { background: var(--accent-soft); color: var(--accent); opacity: 1; }
+.app-shell { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -615,19 +728,25 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       <h1 class="brand-title">Word Box</h1>
     </div>
     <div class="header-controls">
-      <div class="lang-switch"><button type="button" id="btnModeUkEn" class="active">UK·EN</button><button type="button" id="btnModeEnEn">EN·EN</button></div>
-      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення"></button>
       <button type="button" class="btn btn-sm" id="btnBackToCabinet" style="display:none;">Кабінет</button>
-      <button type="button" class="icon-btn" id="btnSignOut" title="Вийти" aria-label="Вийти"></button>
+      <button type="button" class="icon-btn" id="btnSettingsOpen" title="Налаштування" aria-label="Налаштування"></button>
     </div>
   </header>
+  <div id="settingsHolder" hidden>
+    <div id="settingsExtras" class="setting-group">
+      <div class="setting-row"><div><div class="setting-name">Підказки в режимах</div><div class="setting-hint">Переклад або англійське тлумачення</div></div>
+        <div class="lang-switch"><button type="button" id="btnModeUkEn" class="active">UK·EN</button><button type="button" id="btnModeEnEn">EN·EN</button></div></div>
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення" hidden></button>
+      <div class="setting-row"><div class="setting-name">Акаунт</div><button type="button" class="btn btn-sm" id="btnSignOut" title="Вийти" aria-label="Вийти"></button></div>
+    </div>
+  </div>
   <main id="mainView"></main>
   <nav class="nav-tabs">
     <div class="nav-tabs-inner">
-      <button type="button" class="nav-tab active" data-tab="study"><span class="nav-tab-ico" id="navIcoStudy"></span>Вчити</button>
+      <button type="button" class="nav-tab active" data-tab="study"><span class="nav-tab-ico" id="navIcoStudy"></span>Сьогодні</button>
+      <button type="button" class="nav-tab" data-tab="modes"><span class="nav-tab-ico" id="navIcoModes"></span>Практика</button>
       <button type="button" class="nav-tab" data-tab="words"><span class="nav-tab-ico" id="navIcoWords"></span>Слова</button>
       <button type="button" class="nav-tab" data-tab="progress"><span class="nav-tab-ico" id="navIcoProgress"></span>Прогрес</button>
-      <button type="button" class="nav-tab" data-tab="settings"><span class="nav-tab-ico" id="navIcoSettings"></span>Налаштування</button>
     </div>
   </nav>
 </div>
@@ -707,6 +826,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * 31. Слова додає лише викладач: учень не бачить «Додати з коду» / «+ Слово», insertWordsBatchForEmail його не пропускає, а supabase/007 прибирає політику вставки для учнів.
    *     Масове видалення теми з вкладки «Мої слова» (учень) прибрано; повне видалення теми в учня тепер є лише в кабінеті викладача.
    * 32. «Картки»: напрямок на вибір (settings.cardDir: en_uk за замовчуванням, uk_en, random), як у «Виборі». Оцінка й розклад не залежать від напрямку.
+   * 33. Структура: налаштування — за шестірнею в шапці, внизу вкладки «Сьогодні / Режими / Слова / Прогрес». Колір завжди з --accent-h (вибір кольору працює), без фіксованої палітри.
+   * 34. «Картки»: картка-аркуш (колір від акценту, дві «карти» позаду), теги «СТАТУС · частина мови», панель «Значення», приклад з перекладом, дії під карткою. SM-2 і 4 оцінки не змінились.
+   * 35. Вигляд у стилі Stitch: головна (тиждень, «Щоденна практика», «Розминка дня» = 5 питань «Вибору», «Складні слова» = «Вибір» лише зі словами з помилками), вкладка «Практика» з трьома групами режимів і лічильником придатних слів (MODE_WORD_FILTER).
+   * 36. «Картки»: три оцінки — Важко (hard), Ще раз (again, картка повертається через дві), Знаю (good). «Легко» прибрано; для швидкого просування — «Я знаю це слово» (пауза 14 дн). Клавіші 1/2/3.
    * Перед змінами: npm test
    * ===================================================================== */
   // 1. ІНІЦІАЛІЗАЦІЯ SUPABASE ТА ЗМІННИХ СТАНУ
@@ -993,7 +1116,46 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
    * і заміна довгих фрагментів усередині рядка. Короткі слова міняються лише при точному збігу,
    * щоб не чіпати переклади самих слів учня. Українська лишається вихідною мовою.
    * ========================================================= */
-  const RU_UI = {"Вхід до картотеки":"Вход в картотеку",
+  const RU_UI = {"Привіт,":"Привет,",
+"Привіт!":"Привет!",
+"Щоденна практика":"Ежедневная практика",
+"На сьогодні все повторено":"На сегодня всё повторено",
+"Спокійне повторення слів, які найкраще закріпити сьогодні.":"Спокойное повторение слов, которые лучше всего закрепить сегодня.",
+"Повторити: # картка":"Повторить: # карточка",
+"Повторити: # картки":"Повторить: # карточки",
+"Повторити: # карток":"Повторить: # карточек",
+"Розминка дня":"Разминка дня",
+"# питань · ~# хв":"# вопросов · ~# мин",
+"Складні слова":"Сложные слова",
+"Складних слів поки немає":"Сложных слов пока нет",
+"# слово з помилками":"# слово с ошибками",
+"# слова з помилками":"# слова с ошибками",
+"# слів з помилками":"# слов с ошибками",
+"Усі теми":"Все темы",
+"Запам’ятовування":"Запоминание",
+"Письмо та аудіювання":"Письмо и аудирование",
+"Граматика та контекст":"Грамматика и контекст",
+"Три форми, окремий тренажер":"Три формы, отдельный тренажёр",
+"# режим":"# режим",
+"# режими":"# режима",
+"# режимів":"# режимов",
+"Я знаю це слово":"Я знаю это слово",
+"пауза # дн":"пауза # дн.",
+"Важко":"Трудно",
+"Ще раз":"Ещё раз",
+"через # картки":"через # карточки",
+"через # год":"через # ч",
+"через # дн":"через # дн.",
+"через # хв":"через # мин",
+"Знаю":"Знаю",
+"Не зовсім.":"Не совсем.",
+"Оберіть англійське слово за значенням":"Выберите английское слово по значению",
+"Оберіть правильне значення слова":"Выберите правильное значение слова",
+"Вибір · # / #":"Выбор · # / #",
+"Картки · # / #":"Карточки · # / #",
+"Значення":"Значение",
+"Тлумачення":"Толкование",
+"Вхід до картотеки":"Вход в картотеку",
 "Увійти":"Войти",
 "Вчити":"Учить",
 "Прогрес":"Прогресс",
@@ -2978,6 +3140,21 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     return ROUND_SIZES.includes(n) ? n : 10;
   }
 
+  /* Які слова підходять кожному режиму: ті самі умови, що й у самих режимах. Лічильник у «Практиці» показує саме їх. */
+  const MODE_WORD_FILTER = {
+    context: w => Boolean(w.ex),
+    synonyms: w => w.syn && w.syn.length > 0,
+    collocations: w => w.coll && w.coll.length > 0,
+    collfix: w => w.coll && w.coll.length > 0,
+    wordform: w => Boolean(w.wf),
+    sentence: w => Boolean(sentenceTokens(w.ex)),
+    oddword: w => Boolean(w.src)
+  };
+  function modeWordCount(id) {
+    if (id === 'cards') return getDueAndNewQueues().combined.length;
+    const f = MODE_WORD_FILTER[id];
+    return f ? modePoolWords().filter(f).length : modePoolWords().length;
+  }
   function pickStudyWords(count = roundSize(), filterFn = null) {
     const pool = filterFn ? modePoolWords().filter(filterFn) : modePoolWords().slice();
     const now = Date.now();
@@ -3243,6 +3420,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     anagram:    '<path d="m6 16 6-12 6 12"/><path d="M8 12h8"/><path d="m16 20 2 2 4-4"/>',
     navStudy:   '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     navWords:   '<path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8Z"/><path d="m22 17.6-9.2 4.2a2 2 0 0 1-1.6 0L2 17.6"/><path d="m22 12.6-9.2 4.2a2 2 0 0 1-1.6 0L2 12.6"/>',
+    close:      '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    arrowLeft:  '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+    navModes:   '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     navSettings:'<path d="M10 5H3"/><path d="M21 5h-7"/><path d="M8 12H3"/><path d="M21 12h-9"/><path d="M12 19H3"/><path d="M21 19h-5"/><path d="M12 3v4"/><path d="M10 10v4"/><path d="M14 17v4"/>',
     signOut:    '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
     sun:        '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/>',
@@ -3394,9 +3574,11 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       btnEn.classList.toggle('active', state.settings.langMode === 'EN_EN');
     }
   }
+  let settingsReturnTab = 'study';
   function switchTab(tab) {
     cleanupSession();
     clearActiveSessionProgress();
+    if (tab === 'settings' && currentTab !== 'settings') settingsReturnTab = currentTab;
     currentTab = tab;
     document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
     renderCurrentTab();
@@ -3406,10 +3588,17 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     updateNavBadge();
     const main = document.getElementById('mainView');
     if (!main) return;
+    const extras = document.getElementById('settingsExtras'), holder = document.getElementById('settingsHolder');
+    if (extras && holder && extras.parentNode !== holder) holder.appendChild(extras);   // повертаємо, щоб перемальовування його не знищило
     if (currentTab === 'study') renderStudyDashboard(main);
+    else if (currentTab === 'modes') renderModesTab(main);
     else if (currentTab === 'words') renderWordsTab(main);
     else if (currentTab === 'progress') renderProgressTab(main);
-    else if (currentTab === 'settings') renderSettingsTab(main);
+    else if (currentTab === 'settings') {
+      renderSettingsTab(main);
+      const slot = main.querySelector('#settingsExtrasSlot');
+      if (slot && extras) slot.appendChild(extras);
+    }
   }
 
 
@@ -3527,6 +3716,28 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     };
   }
 
+  /* Прогноз повторень на 7 днів: раніше жив на головній, тепер у «Прогресі». */
+  function forecastCardHtml() {
+    const pool = getActiveWordsPool();
+    const dayNames = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+    const baseMs = startOfToday.getTime();
+    const daysForecast = [];
+    for (let d = 0; d < 7; d++) {
+      const start = baseMs + d * DAY_MS; const end = start + DAY_MS; let cnt = 0;
+      pool.forEach(w => { if (w.r > 0) { if (d === 0 && w.due <= end) cnt++; else if (d > 0 && w.due > start && w.due <= end) cnt++; } });
+      daysForecast.push({ label: dayNames[new Date(start).getDay()], count: cnt, isToday: d === 0 });
+    }
+    const maxForecast = Math.max(1, ...daysForecast.map(f => f.count));
+    return `
+      <section class="panel-card" style="margin-bottom:16px;">
+        <div class="card-head"><h2 class="card-title">Прогноз повторень на 7 днів</h2></div>
+        <div class="forecast-chart">
+          ${daysForecast.map(f => `<div class="forecast-col${f.isToday ? ' is-today' : ''}"><span class="forecast-val">${f.count}</span><div class="forecast-bar-wrap">${f.count > 0 ? `<div class="forecast-bar" style="height:${Math.max(8, Math.round((f.count / maxForecast) * 100))}%;"></div>` : ''}</div><span class="forecast-day"${f.isToday ? ' aria-label="сьогодні"' : ''}>${f.label}</span></div>`).join('')}
+        </div>
+      </section>`;
+  }
+
   function renderProgressTab(container) {
     clearActiveSessionProgress();
     const m = progressModel();
@@ -3566,6 +3777,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
         ${startBtn}
       </section>
+      ${forecastCardHtml()}
 
       <section class="prog-card">
         <div class="card-head"><h2 class="card-title">Календар активності</h2><span class="card-meta">12 тижнів</span></div>
@@ -3707,35 +3919,34 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     }
     const maxForecast = Math.max(1, ...daysForecast.map(f => f.count));
 
+    const streakN = currentStreak();
+    const tIdx = mondayIndex(dayDate(todayStr()));
+    const weekDots = WEEK_DAYS.map((nmDay, i) => {
+      const day = shiftDay(todayStr(), i - tIdx);
+      const done = wasActive(day);
+      const st = i === tIdx ? (done ? 'today-done' : 'today') : (i > tIdx ? 'future' : (done ? 'done' : 'missed'));
+      return `<div class="wk-col"><span class="wk-name">${nmDay}</span><span class="wk-dot" data-st="${st}">${st === 'done' || st === 'today-done' ? icon('check') : ''}</span></div>`;
+    }).join('');
+    const hardN = state.words.filter(w => w.l > 0).length;
+    const dueN = queues.combined.length;
+
     container.innerHTML = `
-      
-      <div class="greeting-block">
-        <h2 class="greeting-title">Hello${userGreetingName() ? ', ' + escapeHtml(userGreetingName()) : ''}</h2>
-        <p class="greeting-sub">${escapeHtml(sessionInvite())}</p>
+      <div class="greet-row">
+        <h2 class="greeting-title">${userGreetingName() ? `<span>Привіт,</span><br>${escapeHtml(userGreetingName())}!` : 'Привіт!'}</h2>
+        <span class="streak-pill">${icon('flame')}${streakN} ${ukPlural(streakN, 'день', 'дні', 'днів')} поспіль</span>
       </div>
-      <div class="topic-chips-wrap">
-        <div class="topic-chips-label">${icon('folder')}<span>Теми</span></div>
-        <div class="topic-chips" role="group" aria-label="Теми для вивчення">
-          <button type="button" class="filter-chip" data-topic-all aria-pressed="${focusList.length === 0}">Усі · ${state.words.length}</button>
-          ${availableTopics.map(t => { const n = state.words.filter(w => w.src === t).length; return `<button type="button" class="filter-chip" data-topic="${escapeHtml(t)}" aria-pressed="${focusList.includes(t)}">${escapeHtml(t)} · ${n}</button>`; }).join('')}
-        </div>
-      </div>
-
-      <section class="panel-card" style="margin-bottom:16px;">
-        <div class="card-caption">До повторення сьогодні</div>
-        <div class="due-row">
-          <span class="due-number">${queues.combined.length}</span>
-          <span class="due-label">${ukPlural(queues.combined.length, 'картка', 'картки', 'карток')} очікують</span>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-item"><span class="stat-lbl">Нові</span><span class="stat-val">${queues.newToday.length} / ${state.settings.newLimit}</span></div>
-          <div class="stat-item"><span class="stat-lbl">Серія</span><span class="stat-val">${state.stats.streak} ${ukPlural(state.stats.streak, 'день', 'дні', 'днів')}</span></div>
-          <div class="stat-item"><span class="stat-lbl">Відповідей сьогодні</span><span class="stat-val">${state.stats.answersToday}</span></div>
-        </div>
-        <button type="button" class="btn btn-primary" id="btnMainReview" style="width:100%; margin-top:14px; gap:8px;">${icon('play')}Почати повторення (${queues.combined.length})</button>
+      <section class="panel-card week-card">${weekDots}</section>
+      <section class="panel-card hero-card">
+        <div class="hero-top"><span class="card-caption">Щоденна практика</span><span class="hero-bell">${icon('sun')}</span></div>
+        <h3 class="hero-title">${dueN > 0 ? `Повторити: ${dueN} ${ukPlural(dueN, 'картка', 'картки', 'карток')}` : 'На сьогодні все повторено'}</h3>
+        <p class="hero-sub">Спокійне повторення слів, які найкраще закріпити сьогодні.</p>
+        <button type="button" class="btn btn-primary hero-start" id="btnMainReview"><span>Почати</span>${icon('arrowRight')}</button>
       </section>
-
-      <section class="panel-card" style="margin-bottom:16px;">
+      <div class="quick-grid">
+        <button type="button" class="quick-tile" id="btnWarmup">${icon('zap')}<b>Розминка дня</b><span>5 питань · ~2 хв</span></button>
+        <button type="button" class="quick-tile" id="btnHardWords">${icon('flame')}<b>Складні слова</b><span>${hardN} ${ukPlural(hardN, 'слово', 'слова', 'слів')} з помилками</span></button>
+      </div>
+      <section class="panel-card vocab-card">
         <div class="card-head">
           <h2 class="card-title">Словниковий запас</h2>
           <span class="pill-badge">${pool.length} ${ukPlural(pool.length, 'слово', 'слова', 'слів')}</span>
@@ -3753,41 +3964,63 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           <div class="legend-item"><span class="legend-dot" style="background:var(--st-master);"></span><span>Засвоєно</span><span class="legend-count">${counts.master}</span></div>
         </div>
       </section>
-      
-      <section class="panel-card" style="margin-bottom:16px;">
-        <div class="card-head"><h2 class="card-title">Прогноз повторень на 7 днів</h2></div>
-        <div class="forecast-chart">
-          ${daysForecast.map(f => `<div class="forecast-col${f.isToday ? ' is-today' : ''}"><span class="forecast-val">${f.count}</span><div class="forecast-bar-wrap">${f.count > 0 ? `<div class="forecast-bar" style="height:${Math.max(8, Math.round((f.count / maxForecast) * 100))}%;"></div>` : ''}</div><span class="forecast-day"${f.isToday ? ' aria-label="сьогодні"' : ''}>${f.label}</span></div>`).join('')}
-        </div>
-      </section>
+    `;
+    container.querySelector('#btnWarmup').addEventListener('click', () => startMode('warmup'));
+    container.querySelector('#btnHardWords').addEventListener('click', () => {
+      if (!hardN) { showToast('Складних слів поки немає'); return; }
+      startMode('hard');
+    });
+    container.querySelector('#btnMainReview').addEventListener('click', () => startMode('cards'));
+  }
 
-      <section>
-        <div class="card-head">
-          <h2 class="card-title">Навчальні режими</h2>
-          <span class="pill-badge">${MODES_META.length + 1} форматів</span>
-        </div>
-        <div class="pool-tabs" role="group" aria-label="Слова для режимів">
-          <button type="button" class="pool-tab" data-pool="learned" aria-pressed="${state.settings.modePool === 'learned'}">Вивчені<b>${learnedN}</b></button>
-          <button type="button" class="pool-tab" data-pool="all" aria-pressed="${state.settings.modePool !== 'learned'}">Вивчені + нові<b>${pool.length}</b></button>
-        </div>
-        <p class="pool-note">Режими беруть слова з обраних тем. «Картки» працюють за розкладом.</p>
-        <div class="modes-grid">
-          ${MODES_META.map(m => `<button type="button" class="mode-tile" data-mode="${m.id}"><div class="mode-icon-box">${icon(m.id)}</div><div><div class="mode-title">${m.name}</div><div class="mode-desc">${m.desc}</div></div></button>`).join('')}
-          <button type="button" class="mode-tile" data-mode="irregular"><div class="mode-icon-box">${icon('collocations')}</div><div><div class="mode-title">Неправильні дієслова</div><div class="mode-desc">${IRREG.verbs.length} дієслів, три форми</div></div></button>
-        </div>
+  /* Вкладка «Практика»: режими за категоріями, теми й пул слів тут же. */
+  function renderModesTab(container) {
+    const pool = getActiveWordsPool();
+    const learnedN = pool.filter(w => w.r > 0).length;
+    const availableTopics = Array.from(new Set(state.words.map(w => w.src).filter(Boolean))).sort();
+    const focusList = focusTopicList();
+    const meta = (id) => MODES_META.find(m => m.id === id);
+    const row = (id) => { const m = meta(id); return `<button type="button" class="mode-row" data-mode="${id}"><span class="mode-icon-box">${icon(id)}</span><span class="mode-row-body"><b>${m.name}</b><small>${m.desc}</small></span><span class="mode-count">${modeWordCount(id)} сл.</span></button>`; };
+    const tile = (id) => { const m = meta(id); return `<button type="button" class="mode-tile2" data-mode="${id}"><span class="mode-tile2-top"><span class="mode-icon-box">${icon(id)}</span><span class="mode-count">${modeWordCount(id)} сл.</span></span><b>${m.name}</b><small>${m.desc}</small></button>`; };
+    const groups = [
+      { title: 'Запам’ятовування', ids: ['cards', 'choice', 'blitz', 'pairs'], kind: 'rows' },
+      { title: 'Письмо та аудіювання', ids: ['write', 'dictation', 'anagram', 'crossword'], kind: 'tiles' },
+      { title: 'Граматика та контекст', ids: ['context', 'synonyms', 'collocations', 'wordform', 'sentence', 'oddword', 'collfix'], kind: 'tiles' }
+    ];
+    const total = MODES_META.length + 1;
+    container.innerHTML = `
+      <div class="greet-row">
+        <h2 class="greeting-title">Практика</h2>
+        <span class="streak-pill plain">${total} ${ukPlural(total, 'режим', 'режими', 'режимів')}</span>
+      </div>
+      <div class="topic-chips" role="group" aria-label="Теми для вивчення">
+        <button type="button" class="filter-chip" data-topic-all aria-pressed="${focusList.length === 0}">Усі теми</button>
+        ${availableTopics.map(t => `<button type="button" class="filter-chip" data-topic="${escapeHtml(t)}" aria-pressed="${focusList.includes(t)}">${escapeHtml(t)}</button>`).join('')}
+      </div>
+      <div class="pool-tabs" role="group" aria-label="Слова для режимів">
+        <button type="button" class="pool-tab" data-pool="learned" aria-pressed="${state.settings.modePool === 'learned'}">Вивчені<b>${learnedN}</b></button>
+        <button type="button" class="pool-tab" data-pool="all" aria-pressed="${state.settings.modePool !== 'learned'}">Вивчені + нові<b>${pool.length}</b></button>
+      </div>
+      ${groups.map(g => `
+        <section class="mode-group">
+          <div class="mode-group-head"><h3>${g.title}</h3><span>${g.ids.length} ${ukPlural(g.ids.length, 'режим', 'режими', 'режимів')}</span></div>
+          ${g.kind === 'rows' ? `<div class="mode-rows">${g.ids.map(row).join('')}</div>` : `<div class="mode-tiles">${g.ids.map(tile).join('')}</div>`}
+        </section>`).join('')}
+      <section class="mode-group">
+        <div class="mode-group-head"><h3>Окремі тренажери</h3><span>1 режим</span></div>
+        <div class="mode-rows"><button type="button" class="mode-row" data-mode="irregular"><span class="mode-icon-box">${icon('collocations')}</span><span class="mode-row-body"><b>Неправильні дієслова</b><small>Три форми, окремий тренажер</small></span></button></div>
       </section>
     `;
     const chipScroll = () => { const el = container.querySelector('.topic-chips'); return el ? el.scrollLeft : 0; };
-    const rerender = (left) => { renderStudyDashboard(container); const el = container.querySelector('.topic-chips'); if (el) el.scrollLeft = left; };
+    const rerender = (left) => { renderModesTab(container); const el = container.querySelector('.topic-chips'); if (el) el.scrollLeft = left; };
     container.querySelector('[data-topic-all]').addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(null); saveLocalStats(); rerender(l); });
     container.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(b.dataset.topic); saveLocalStats(); rerender(l); }));
-    container.querySelector('#btnMainReview').addEventListener('click', () => startMode('cards'));
     container.querySelectorAll('[data-pool]').forEach(b => b.addEventListener('click', () => {
       state.settings.modePool = b.dataset.pool === 'learned' ? 'learned' : 'all';
       saveLocalStats();
-      renderStudyDashboard(container);
+      renderModesTab(container);
     }));
-    container.querySelectorAll('.mode-tile').forEach(btn => btn.addEventListener('click', () => {
+    container.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
       const m = btn.dataset.mode;
       if (m !== 'cards' && m !== 'irregular' && state.settings.modePool === 'learned' && learnedN === 0) {
         showToast('Ще немає вивчених слів: оберіть «Вивчені + нові»');
@@ -3805,6 +4038,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     else if (modeId === 'cards') runCardsMode(main, restoredState);
     else if (modeId === 'blitz') runBlitzMode(main, restoredState);
     else if (modeId === 'choice') runChoiceMode(main, restoredState);
+    else if (modeId === 'warmup') runChoiceMode(main, null, { count: 5 });
+    else if (modeId === 'hard') runChoiceMode(main, null, { hard: true });
     else if (modeId === 'write') runWriteMode(main, restoredState);
     else if (modeId === 'dictation') runDictationMode(main, restoredState);
     else if (modeId === 'context') runContextMode(main, restoredState);
@@ -3919,11 +4154,17 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       if (hasC) currentVerbData = w.conj;
       const showBothUkAndDef = (state.settings.langMode === 'UK_EN' && w.uk && w.def);
 
+      const tag = `${escapeHtml(getStatusLabel(getWordStatus(w)))}${w.pos ? ' · ' + escapeHtml(w.pos) : ''}`;
+      const pct = totalInitial ? Math.round((completed / totalInitial) * 100) : 0;
+      const exampleBlock = w.ex ? `<div class="flash-example"><div><div>${highlightBracketExample(w.ex)}</div>${w.context_translation ? `<div class="flash-example-tr">${escapeHtml(w.context_translation)}</div>` : ''}</div>${speakerBtnHtml(w.ex)}</div>` : '';
+      const defBlock = showBothUkAndDef ? `<div class="flash-def">${escapeHtml(w.def)}</div>` : '';
       container.innerHTML = `
-        <div class="session-header">
-          <button type="button" class="btn btn-sm" id="btnExit">← До режимів</button>
-          <span class="session-progress">Картки · ${Math.min(completed + 1, totalInitial)} / ${totalInitial} (у черзі: ${deck.length})</span>
+        <div class="sess-head">
+          <button type="button" class="icon-btn" id="btnExit" title="До режимів" aria-label="До режимів">${icon('arrowLeft')}</button>
+          <div class="sess-title">Картки · ${Math.min(completed + 1, totalInitial)} / ${totalInitial}</div>
+          <i class="sess-spacer"></i>
         </div>
+        <div class="flash-bar"><i style="width:${pct}%"></i></div>
         <div class="dir-switch-row">
           <span class="dir-switch-label">Напрямок:</span>
           <div class="lang-switch dir-switch">
@@ -3932,40 +4173,38 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
             ${dirBtn('random', 'Мікс', 'Випадковий напрямок у кожній картці')}
           </div>
         </div>
-        <section class="study-card">
-          ${rev ? `<div class="study-prompt">${escapeHtml(getPromptText(w))}</div>
-            <div class="study-pos">${escapeHtml(w.pos || '')} ${w.src ? `· ${escapeHtml(w.src)}` : ''}</div>`
-          : `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-            <div>
-              <div class="study-word-title">${escapeHtml(w.term)}</div>
-              <div class="study-pos">${escapeHtml(w.pos || '')} ${w.src ? `· ${escapeHtml(w.src)}` : ''}</div>
-            </div>
-            ${speakerBtnHtml(w.term)}
-          </div>`}
-          ${hasC && (!rev || revealed) ? `
-            <button type="button" class="btn-toggle-conj" onclick="toggleConjugation(this)">📖 Відмінювання</button>
-            <div class="conj-box" id="conj-box">
-              <div class="tabs-nav">${conjTabsHtml()}</div>
-              <div id="tense-content" class="tense-content" data-vid="${w.id}"></div>
-            </div>
-          ` : ''}
+        <div class="flash-stack">
+          <section class="flash-card">
+            <div class="flash-top"><span class="flash-tag">${tag}</span>${!rev || revealed ? speakerBtnHtml(w.term) : ''}</div>
+            ${rev && !revealed
+              ? `<div class="flash-word flash-word-uk">${escapeHtml(getPromptText(w))}</div>${w.src ? `<div class="flash-src">${escapeHtml(w.src)}</div>` : ''}`
+              : `<div class="flash-word">${escapeHtml(w.term)}</div>${w.src ? `<div class="flash-src">${escapeHtml(w.src)}</div>` : ''}`}
+            ${hasC && (!rev || revealed) ? `
+              <button type="button" class="btn-toggle-conj" onclick="toggleConjugation(this)">📖 Відмінювання</button>
+              <div class="conj-box" id="conj-box">
+                <div class="tabs-nav">${conjTabsHtml()}</div>
+                <div id="tense-content" class="tense-content" data-vid="${w.id}"></div>
+              </div>
+            ` : ''}
+            ${revealed ? `
+              <div class="flash-meaning"><div class="flash-label">${state.settings.langMode === 'EN_EN' ? 'Тлумачення' : 'Значення'}</div>${meaningBlock}${defBlock}</div>
+              ${exampleBlock}
+              ${w.syn && w.syn.length ? `<div class="flash-syn">Синоніми: <strong>${escapeHtml(w.syn.join(', '))}</strong></div>` : ''}
+            ` : ''}
+          </section>
+        </div>
+        <div class="flash-actions">
           ${!revealed ? `
-            <button type="button" class="btn btn-primary" id="btnRev" style="width:100%; margin-top:18px;">${rev ? 'Показати слово' : 'Показати значення'}</button>
+            <button type="button" class="btn btn-primary" id="btnRev" style="width:100%;">${rev ? 'Показати слово' : 'Показати значення'}</button>
           ` : `
-            <hr class="study-divider">
-            ${rev ? `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;"><div class="study-word-title">${escapeHtml(w.term)}</div>${speakerBtnHtml(w.term)}</div>` : meaningBlock}
-            ${showBothUkAndDef ? `<div class="study-def-row"><div class="study-def">${escapeHtml(w.def)}</div>${speakerBtnHtml(w.def, 'Озвучити значення')}</div>` : ''}
-            ${w.ex ? `<div class="study-example"><div><div>${highlightBracketExample(w.ex)}</div>${w.context_translation ? `<div style="font-family:var(--font-word); font-size:0.85rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(w.context_translation)}</div>` : ''}</div>${speakerBtnHtml(w.ex)}</div>` : ''}
-            ${w.syn && w.syn.length ? `<div class="study-synonyms">Синоніми: <strong>${escapeHtml(w.syn.join(', '))}</strong></div>` : ''}
-            <div class="grade-grid">
-              <button type="button" class="grade-btn grade-again" data-g="again"><span class="g-name">1 · Знову</span><span class="g-time">${previewNextInterval(w, 'again').label}</span></button>
-              <button type="button" class="grade-btn grade-hard" data-g="hard"><span class="g-name">2 · Важко</span><span class="g-time">${previewNextInterval(w, 'hard').label}</span></button>
-              <button type="button" class="grade-btn grade-good" data-g="good"><span class="g-name">3 · Добре</span><span class="g-time">${previewNextInterval(w, 'good').label}</span></button>
-              <button type="button" class="grade-btn grade-easy" data-g="easy"><span class="g-name">4 · Легко</span><span class="g-time">${previewNextInterval(w, 'easy').label}</span></button>
+            ${canMarkKnown(w) ? `<button type="button" class="flash-known" id="btnKnown">Я знаю це слово<span class="g-time">пауза ${KNOWN_START_DAYS} дн</span></button>` : ''}
+            <div class="grade-grid flash-grades">
+              <button type="button" class="grade-btn grade-hard" data-g="hard"><span class="g-name">Важко</span><span class="g-time">через ${previewNextInterval(w, 'hard').label}</span></button>
+              <button type="button" class="grade-btn grade-again" data-g="again"><span class="g-name">Ще раз</span><span class="g-time">через 2 картки</span></button>
+              <button type="button" class="grade-btn grade-good" data-g="good"><span class="g-name">Знаю</span><span class="g-time">через ${previewNextInterval(w, 'good').label}</span></button>
             </div>
-            ${canMarkKnown(w) ? `<button type="button" class="known-btn" id="btnKnown">${icon('checkCheck')}<span>Вже знаю це слово</span><span class="g-time">${KNOWN_START_DAYS} дн</span></button>` : ''}
           `}
-        </section>`;
+        </div>`;
       if (hasC) {
         currentVerbData = w.conj; 
         switchTense('present');
@@ -3997,7 +4236,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       applySM2Grade(w, g);
       dirs.delete(w.id);
       if (!sum.has(w.id)) sum.set(w.id, { word: w, ok: g !== 'again' });
-      if (g === 'again') deck.push(w);
+      if (g === 'again') deck.splice(Math.min(2, deck.length), 0, w);
       else completed++;
       revealed = false;
       renderCard();
@@ -4007,10 +4246,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (!revealed && e.key === 'Enter') { e.preventDefault(); revealed = true; renderCard(); }
       else if (revealed) {
-        if (e.key === '1') grade('again');
-        else if (e.key === '2') grade('hard');
+        if (e.key === '1') grade('hard');
+        else if (e.key === '2') grade('again');
         else if (e.key === '3' || e.key === 'Enter') grade('good');
-        else if (e.key === '4') grade('easy');
       }
     }
     window.addEventListener('keydown', onKey);
@@ -4021,7 +4259,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   /* =========================================================
    * 2. РЕЖИМ ВИБІР
    * ========================================================= */
-  function runChoiceMode(container, restored = null) {
+  function runChoiceMode(container, restored = null, roundOpts = null) {
     let qs = [];
     let idx = 0;
     let ansd = false;
@@ -4041,8 +4279,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
           if (w) res.push({ word: w, ok: r.ok });
         });
       }
+    } else if (roundOpts && roundOpts.hard) {
+      qs = shuffle(state.words.filter(w => w.l > 0)).slice(0, roundSize());
     } else {
-      qs = pickStudyWords(roundSize());
+      qs = pickStudyWords(roundOpts && roundOpts.count ? roundOpts.count : roundSize());
     }
     if (qs.length === 0 || idx >= qs.length) { exitToDashboard(); return; }
 
@@ -4086,10 +4326,12 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       const dirBtn = (id, label, title) =>
         `<button type="button" data-dir="${id}" class="${curDir === id ? 'active' : ''}" title="${escapeHtml(title)}">${escapeHtml(label)}</button>`;
       container.innerHTML = `
-      <div class="session-header">
-        <button class="btn btn-sm" id="btnEx">← До режимів</button>
-        <span class="session-progress">Вибір · ${idx+1} / ${qs.length}</span>
+      <div class="sess-head">
+        <button type="button" class="icon-btn" id="btnEx" title="До режимів" aria-label="До режимів">${icon('arrowLeft')}</button>
+        <div class="sess-title">Вибір · ${idx+1} / ${qs.length}</div>
+        <i class="sess-spacer"></i>
       </div>
+      <div class="flash-bar"><i style="width:${Math.round(((idx + (ansd ? 1 : 0)) / qs.length) * 100)}%"></i></div>
       <div class="dir-switch-row">
         <span class="dir-switch-label">Напрямок:</span>
         <div class="lang-switch dir-switch">
@@ -4099,18 +4341,16 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
       </div>
       <section class="study-card">
-        <div class="instruction-text">${rev ? 'Оберіть англійське слово за значенням:' : 'Оберіть правильне значення слова:'}</div>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-          <div class="study-prompt">${escapeHtml(rev ? getPromptText(w) : w.term)}</div>
-          ${!rev ? speakerBtnHtml(w.term) : ''}
-        </div>
+        <div class="q-top">${w.pos ? `<span class="pos-chip">${escapeHtml(w.pos)}</span>` : '<span></span>'}${!rev ? speakerBtnHtml(w.term) : ''}</div>
+        <div class="study-prompt">${escapeHtml(rev ? getPromptText(w) : w.term)}</div>
+        <div class="instruction-text">${rev ? 'Оберіть англійське слово за значенням' : 'Оберіть правильне значення слова'}</div>
         <div class="options-grid">
           ${opts.map((o,i) => {
             const st = !ansd ? '' : (o.id === w.id ? 'correct' : (o.id === chId ? 'wrong' : ''));
             return optionHtml(i, rev ? o.term : getPromptText(o), st, `data-opt="${o.id}"`, ansd);
           }).join('')}
         </div>
-        ${ansd ? `<div style="margin-top:16px;display:flex;justify-content:center;">${speakerBtnHtml(w.term)}</div><button type="button" class="btn btn-primary btn-next" id="bNx">Далі ${icon('arrowRight')}</button>` : ''}
+        ${ansd ? `<div class="answer-note ${chId === w.id ? 'ok' : 'err'}">${icon(chId === w.id ? 'check' : 'cross')}<div><b>${chId === w.id ? 'Правильно!' : 'Не зовсім.'}</b>${w.ex ? `<span>${highlightBracketExample(w.ex)}</span>` : ''}</div>${speakerBtnHtml(w.ex || w.term)}</div><button type="button" class="btn btn-primary btn-next" id="bNx">Далі ${icon('arrowRight')}</button>` : ''}
       </section>`;
       container.querySelector('#btnEx').addEventListener('click', exitToDashboard);
       container.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => setDirection(b.dataset.dir)));
@@ -6555,6 +6795,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   function renderSettingsTab(container) {
     container.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="greeting-block" style="margin-bottom:0;"><div class="day-label"><i></i><span>Профіль</span><b></b></div><h2 class="greeting-title">Мої <em>налаштування</em></h2></div>
+        <section class="panel-card"><div class="section-label">Загальне</div><div id="settingsExtrasSlot"></div></section>
         <section class="panel-card setting-group">
           <div class="section-label">Навчання та інтерфейс</div>
           <div class="setting-row">
@@ -6652,13 +6894,15 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   });
 
   document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  document.getElementById('btnSettingsOpen').addEventListener('click', () => switchTab(currentTab === 'settings' ? settingsReturnTab : 'settings'));
   /* Іконки малюються один раз при старті; бейдж «Слова» потім оновлює updateNavBadge() */
   (function paintStaticIcons() {
     const set = (id, name) => { const el = document.getElementById(id); if (el) el.innerHTML = icon(name); };
     set('navIcoStudy', 'navStudy');
     set('navIcoProgress', 'navProgress');
     set('navIcoWords', 'navWords');
-    set('navIcoSettings', 'navSettings');
+    set('navIcoModes', 'navModes');
+    set('btnSettingsOpen', 'navSettings');
     set('btnSignOut', 'signOut');
     syncThemeButton();
   })();

@@ -237,9 +237,9 @@ test('Наприкінці сесії видно серію й засвоєні 
 
 // ───────────── Вигляд ─────────────
 
-test('Вкладка «Прогрес» стоїть перед «Налаштуваннями» і має свою іконку', () => {
+test('Вкладка «Прогрес» остання в нижній панелі і має свою іконку', () => {
   const nav = HTML.slice(HTML.indexOf('<nav class="nav-tabs">'), HTML.indexOf('</nav>'));
-  assert.deepEqual([...nav.matchAll(/data-tab="(\w+)"/g)].map(m => m[1]), ['study', 'words', 'progress', 'settings']);
+  assert.deepEqual([...nav.matchAll(/data-tab="(\w+)"/g)].map(m => m[1]), ['study', 'modes', 'words', 'progress']);
   assert.match(HTML, /set\('navIcoProgress', 'navProgress'\)/);
 });
 
