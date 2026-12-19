@@ -106,7 +106,8 @@ test('«Практика»: праворуч у рядках і плитках �
 });
 
 test('Тема: кнопка світла ↔ темна стоїть у шапці поруч із шестірнею', async () => {
-  const head = HTML.slice(HTML.indexOf('<header class="app-header">'), HTML.indexOf('</header>'));
+  const start = HTML.indexOf('<header class="app-header">');
+  const head = HTML.slice(start, HTML.indexOf('</header>', start));
   assert.ok(head.includes('id="btnThemeToggle"') && head.indexOf('id="btnThemeToggle"') < head.indexOf('id="btnSettingsOpen"'));
   assert.equal(/id="btnThemeToggle"[^>]*hidden/.test(HTML), false);
   const app = await loadApp();
