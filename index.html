@@ -567,6 +567,55 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .empty-state { text-align: center; padding: 38px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .empty-title { font-family: var(--font-word); font-size: 1.45rem; font-weight: 600; }
 .empty-desc { color: var(--text-muted); max-width: 460px; font-size: 0.9375rem; }
+
+/* ───────────── ТЕПЛИЙ ВИГЛЯД (прототип): крем, чорнило, гірчиця, теракота ───────────── */
+[hidden] { display: none !important; }
+.setting-name { font-weight: 600; }
+.setting-hint { font-size: 0.8125rem; color: var(--text-muted); }
+#btnSignOut::after { content: 'Вийти'; margin-left: 6px; font-weight: 600; }
+:root:not([data-theme="dark"]) {
+  --bg-page: #F3EEE3; --bg-card: #FBF8F1; --bg-elevated: #EAE3D3; --bg-input: #FFFDF8;
+  --text-main: #1F1B2E; --text-muted: #6A6477;
+  --accent: #1F1B2E; --accent-hover: #34304A; --accent-contrast: #F3EEE3; --accent-soft: #EAE3D3;
+  --border: #E2D9C5; --border-subtle: #ECE5D4;
+  --shadow: 0 10px 26px rgba(31,27,46,0.07), 0 2px 6px rgba(31,27,46,0.05);
+  --mustard: #DBA54B; --terracotta: #B8432B; --blue: #3E6C9A; --rose: #EBCFC8; --sage: #D9DDBF; --skyblue: #CFDDEB;
+}
+:root:not([data-theme="dark"]) body { background: var(--bg-page); }
+:root:not([data-theme="dark"]) .app-header { border-bottom: none; padding-bottom: 4px; }
+:root:not([data-theme="dark"]) .brand-title { font-size: 1.5rem; font-weight: 800; }
+:root:not([data-theme="dark"]) .icon-btn { background: var(--bg-card); border-color: var(--text-main); }
+.day-label { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-main); }
+.day-label i { width: 12px; height: 12px; border-radius: 50%; background: var(--mustard); flex-shrink: 0; }
+.day-label b { flex: 1; border-top: 2px dashed #C9BFA8; height: 0; }
+:root:not([data-theme="dark"]) .greeting-title { font-size: 2.5rem; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
+:root:not([data-theme="dark"]) .greeting-title em { font-style: italic; font-weight: 700; color: var(--terracotta); }
+:root:not([data-theme="dark"]) .greeting-sub { font-size: 1rem; margin-top: 10px; }
+:root:not([data-theme="dark"]) .panel-card { border-radius: 28px; }
+:root:not([data-theme="dark"]) .hero-card { background: repeating-linear-gradient(135deg, #DBA54B 0 14px, #D79F43 14px 28px); border-color: transparent; color: #1F1B2E; }
+:root:not([data-theme="dark"]) .hero-card .card-caption, :root:not([data-theme="dark"]) .hero-card .due-label, :root:not([data-theme="dark"]) .hero-card .stat-lbl { color: #4A3A17; }
+:root:not([data-theme="dark"]) .hero-card .due-number { font-size: 3.4rem; }
+:root:not([data-theme="dark"]) .hero-card .hero-stats { background: rgba(251,248,241,0.55); border-radius: 18px; }
+:root:not([data-theme="dark"]) .hero-card .btn-primary { background: #1F1B2E; border-radius: 999px; min-height: 56px; flex-direction: row-reverse; justify-content: space-between; padding: 0 8px 0 24px; font-size: 1.05rem; }
+:root:not([data-theme="dark"]) .hero-card .btn-primary .icon { width: 40px; height: 40px; padding: 11px; border-radius: 50%; background: #DBA54B; color: #1F1B2E; }
+.filter-chip { border-radius: 999px; }
+:root:not([data-theme="dark"]) .mode-tile { border: none; border-radius: 26px; min-height: 124px; box-shadow: none; }
+:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+1) { background: var(--mustard); }
+:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+2) { background: var(--skyblue); }
+:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+3) { background: var(--rose); }
+:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+4) { background: var(--sage); }
+:root:not([data-theme="dark"]) .mode-tile:nth-child(5n+5) { background: var(--bg-card); border: 1px solid var(--border); }
+:root:not([data-theme="dark"]) .mode-icon-box { background: rgba(31,27,46,0.9); color: var(--bg-page); width: 40px; height: 40px; }
+:root:not([data-theme="dark"]) .mode-title { font-family: var(--font-word); font-weight: 700; font-size: 1.1rem; }
+:root:not([data-theme="dark"]) .mode-desc { color: rgba(31,27,46,0.72); }
+:root:not([data-theme="dark"]) .pool-tabs { background: var(--bg-card); border: 1px solid var(--border); }
+:root:not([data-theme="dark"]) .pool-tab[aria-pressed="true"] { background: var(--text-main); color: var(--bg-page); box-shadow: none; }
+/* нижня панель: темна «капсула», активна вкладка — світла таблетка */
+:root:not([data-theme="dark"]) .nav-tabs { background: transparent; border-top: none; padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+:root:not([data-theme="dark"]) .nav-tabs-inner { background: #1F1B2E; border-radius: 999px; padding: 6px; box-shadow: 0 14px 30px rgba(31,27,46,0.28); pointer-events: auto; }
+:root:not([data-theme="dark"]) .nav-tab { min-height: 54px; border-radius: 999px; color: #C9C3D6; font-size: 0.7rem; }
+:root:not([data-theme="dark"]) .nav-tab.active { background: #F3EEE3; color: #1F1B2E; }
+:root:not([data-theme="dark"]) .app-shell { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
@@ -615,19 +664,25 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       <h1 class="brand-title">Word Box</h1>
     </div>
     <div class="header-controls">
-      <div class="lang-switch"><button type="button" id="btnModeUkEn" class="active">UK·EN</button><button type="button" id="btnModeEnEn">EN·EN</button></div>
-      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення"></button>
       <button type="button" class="btn btn-sm" id="btnBackToCabinet" style="display:none;">Кабінет</button>
-      <button type="button" class="icon-btn" id="btnSignOut" title="Вийти" aria-label="Вийти"></button>
+      <button type="button" class="icon-btn" id="btnSettingsOpen" title="Налаштування" aria-label="Налаштування"></button>
     </div>
   </header>
+  <div id="settingsHolder" hidden>
+    <div id="settingsExtras" class="setting-group">
+      <div class="setting-row"><div><div class="setting-name">Підказки в режимах</div><div class="setting-hint">Переклад або англійське тлумачення</div></div>
+        <div class="lang-switch"><button type="button" id="btnModeUkEn" class="active">UK·EN</button><button type="button" id="btnModeEnEn">EN·EN</button></div></div>
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="Тема оформлення" aria-label="Тема оформлення" hidden></button>
+      <div class="setting-row"><div class="setting-name">Акаунт</div><button type="button" class="btn btn-sm" id="btnSignOut" title="Вийти" aria-label="Вийти"></button></div>
+    </div>
+  </div>
   <main id="mainView"></main>
   <nav class="nav-tabs">
     <div class="nav-tabs-inner">
-      <button type="button" class="nav-tab active" data-tab="study"><span class="nav-tab-ico" id="navIcoStudy"></span>Вчити</button>
+      <button type="button" class="nav-tab active" data-tab="study"><span class="nav-tab-ico" id="navIcoStudy"></span>Сьогодні</button>
+      <button type="button" class="nav-tab" data-tab="modes"><span class="nav-tab-ico" id="navIcoModes"></span>Режими</button>
       <button type="button" class="nav-tab" data-tab="words"><span class="nav-tab-ico" id="navIcoWords"></span>Слова</button>
       <button type="button" class="nav-tab" data-tab="progress"><span class="nav-tab-ico" id="navIcoProgress"></span>Прогрес</button>
-      <button type="button" class="nav-tab" data-tab="settings"><span class="nav-tab-ico" id="navIcoSettings"></span>Налаштування</button>
     </div>
   </nav>
 </div>
@@ -3243,6 +3298,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     anagram:    '<path d="m6 16 6-12 6 12"/><path d="M8 12h8"/><path d="m16 20 2 2 4-4"/>',
     navStudy:   '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     navWords:   '<path d="M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8Z"/><path d="m22 17.6-9.2 4.2a2 2 0 0 1-1.6 0L2 17.6"/><path d="m22 12.6-9.2 4.2a2 2 0 0 1-1.6 0L2 12.6"/>',
+    navModes:   '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     navSettings:'<path d="M10 5H3"/><path d="M21 5h-7"/><path d="M8 12H3"/><path d="M21 12h-9"/><path d="M12 19H3"/><path d="M21 19h-5"/><path d="M12 3v4"/><path d="M10 10v4"/><path d="M14 17v4"/>',
     signOut:    '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
     sun:        '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/>',
@@ -3394,9 +3450,11 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
       btnEn.classList.toggle('active', state.settings.langMode === 'EN_EN');
     }
   }
+  let settingsReturnTab = 'study';
   function switchTab(tab) {
     cleanupSession();
     clearActiveSessionProgress();
+    if (tab === 'settings' && currentTab !== 'settings') settingsReturnTab = currentTab;
     currentTab = tab;
     document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
     renderCurrentTab();
@@ -3406,10 +3464,17 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     updateNavBadge();
     const main = document.getElementById('mainView');
     if (!main) return;
+    const extras = document.getElementById('settingsExtras'), holder = document.getElementById('settingsHolder');
+    if (extras && holder && extras.parentNode !== holder) holder.appendChild(extras);   // повертаємо, щоб перемальовування його не знищило
     if (currentTab === 'study') renderStudyDashboard(main);
+    else if (currentTab === 'modes') renderModesTab(main);
     else if (currentTab === 'words') renderWordsTab(main);
     else if (currentTab === 'progress') renderProgressTab(main);
-    else if (currentTab === 'settings') renderSettingsTab(main);
+    else if (currentTab === 'settings') {
+      renderSettingsTab(main);
+      const slot = main.querySelector('#settingsExtrasSlot');
+      if (slot && extras) slot.appendChild(extras);
+    }
   }
 
 
@@ -3527,6 +3592,28 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     };
   }
 
+  /* Прогноз повторень на 7 днів: раніше жив на головній, тепер у «Прогресі». */
+  function forecastCardHtml() {
+    const pool = getActiveWordsPool();
+    const dayNames = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+    const baseMs = startOfToday.getTime();
+    const daysForecast = [];
+    for (let d = 0; d < 7; d++) {
+      const start = baseMs + d * DAY_MS; const end = start + DAY_MS; let cnt = 0;
+      pool.forEach(w => { if (w.r > 0) { if (d === 0 && w.due <= end) cnt++; else if (d > 0 && w.due > start && w.due <= end) cnt++; } });
+      daysForecast.push({ label: dayNames[new Date(start).getDay()], count: cnt, isToday: d === 0 });
+    }
+    const maxForecast = Math.max(1, ...daysForecast.map(f => f.count));
+    return `
+      <section class="panel-card" style="margin-bottom:16px;">
+        <div class="card-head"><h2 class="card-title">Прогноз повторень на 7 днів</h2></div>
+        <div class="forecast-chart">
+          ${daysForecast.map(f => `<div class="forecast-col${f.isToday ? ' is-today' : ''}"><span class="forecast-val">${f.count}</span><div class="forecast-bar-wrap">${f.count > 0 ? `<div class="forecast-bar" style="height:${Math.max(8, Math.round((f.count / maxForecast) * 100))}%;"></div>` : ''}</div><span class="forecast-day"${f.isToday ? ' aria-label="сьогодні"' : ''}>${f.label}</span></div>`).join('')}
+        </div>
+      </section>`;
+  }
+
   function renderProgressTab(container) {
     clearActiveSessionProgress();
     const m = progressModel();
@@ -3566,6 +3653,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
         ${startBtn}
       </section>
+      ${forecastCardHtml()}
 
       <section class="prog-card">
         <div class="card-head"><h2 class="card-title">Календар активності</h2><span class="card-meta">12 тижнів</span></div>
@@ -3710,7 +3798,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
     container.innerHTML = `
       
       <div class="greeting-block">
-        <h2 class="greeting-title">Hello${userGreetingName() ? ', ' + escapeHtml(userGreetingName()) : ''}</h2>
+        <div class="day-label"><i></i><span>Сьогодні</span><b></b></div>
+        <h2 class="greeting-title">Hello${userGreetingName() ? ', <em>' + escapeHtml(userGreetingName()) + '</em>' : ''}.</h2>
         <p class="greeting-sub">${escapeHtml(sessionInvite())}</p>
       </div>
       <div class="topic-chips-wrap">
@@ -3721,7 +3810,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
       </div>
 
-      <section class="panel-card" style="margin-bottom:16px;">
+      <section class="panel-card hero-card" style="margin-bottom:16px;">
         <div class="card-caption">До повторення сьогодні</div>
         <div class="due-row">
           <span class="due-number">${queues.combined.length}</span>
@@ -3754,18 +3843,26 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
       </section>
       
-      <section class="panel-card" style="margin-bottom:16px;">
-        <div class="card-head"><h2 class="card-title">Прогноз повторень на 7 днів</h2></div>
-        <div class="forecast-chart">
-          ${daysForecast.map(f => `<div class="forecast-col${f.isToday ? ' is-today' : ''}"><span class="forecast-val">${f.count}</span><div class="forecast-bar-wrap">${f.count > 0 ? `<div class="forecast-bar" style="height:${Math.max(8, Math.round((f.count / maxForecast) * 100))}%;"></div>` : ''}</div><span class="forecast-day"${f.isToday ? ' aria-label="сьогодні"' : ''}>${f.label}</span></div>`).join('')}
-        </div>
-      </section>
 
+    `;
+    const chipScroll = () => { const el = container.querySelector('.topic-chips'); return el ? el.scrollLeft : 0; };
+    const rerender = (left) => { renderStudyDashboard(container); const el = container.querySelector('.topic-chips'); if (el) el.scrollLeft = left; };
+    container.querySelector('[data-topic-all]').addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(null); saveLocalStats(); rerender(l); });
+    container.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(b.dataset.topic); saveLocalStats(); rerender(l); }));
+    container.querySelector('#btnMainReview').addEventListener('click', () => startMode('cards'));
+  }
+
+  /* Вкладка «Режими»: усі формати тренування окремо від головної, щоб «Сьогодні» лишалось легким. */
+  function renderModesTab(container) {
+    const pool = getActiveWordsPool();
+    const learnedN = pool.filter(w => w.r > 0).length;
+    container.innerHTML = `
+      <div class="greeting-block">
+        <div class="day-label"><i></i><span>Практика</span><b></b></div>
+        <h2 class="greeting-title">Обери <em>режим</em>.</h2>
+        <p class="greeting-sub">Оберіть, як сьогодні тренувати слова.</p>
+      </div>
       <section>
-        <div class="card-head">
-          <h2 class="card-title">Навчальні режими</h2>
-          <span class="pill-badge">${MODES_META.length + 1} форматів</span>
-        </div>
         <div class="pool-tabs" role="group" aria-label="Слова для режимів">
           <button type="button" class="pool-tab" data-pool="learned" aria-pressed="${state.settings.modePool === 'learned'}">Вивчені<b>${learnedN}</b></button>
           <button type="button" class="pool-tab" data-pool="all" aria-pressed="${state.settings.modePool !== 'learned'}">Вивчені + нові<b>${pool.length}</b></button>
@@ -3777,15 +3874,10 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         </div>
       </section>
     `;
-    const chipScroll = () => { const el = container.querySelector('.topic-chips'); return el ? el.scrollLeft : 0; };
-    const rerender = (left) => { renderStudyDashboard(container); const el = container.querySelector('.topic-chips'); if (el) el.scrollLeft = left; };
-    container.querySelector('[data-topic-all]').addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(null); saveLocalStats(); rerender(l); });
-    container.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => { const l = chipScroll(); toggleFocusTopic(b.dataset.topic); saveLocalStats(); rerender(l); }));
-    container.querySelector('#btnMainReview').addEventListener('click', () => startMode('cards'));
     container.querySelectorAll('[data-pool]').forEach(b => b.addEventListener('click', () => {
       state.settings.modePool = b.dataset.pool === 'learned' ? 'learned' : 'all';
       saveLocalStats();
-      renderStudyDashboard(container);
+      renderModesTab(container);
     }));
     container.querySelectorAll('.mode-tile').forEach(btn => btn.addEventListener('click', () => {
       const m = btn.dataset.mode;
@@ -6555,6 +6647,8 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   function renderSettingsTab(container) {
     container.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="greeting-block" style="margin-bottom:0;"><div class="day-label"><i></i><span>Профіль</span><b></b></div><h2 class="greeting-title">Мої <em>налаштування</em></h2></div>
+        <section class="panel-card"><div class="section-label">Загальне</div><div id="settingsExtrasSlot"></div></section>
         <section class="panel-card setting-group">
           <div class="section-label">Навчання та інтерфейс</div>
           <div class="setting-row">
@@ -6652,13 +6746,15 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
   });
 
   document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  document.getElementById('btnSettingsOpen').addEventListener('click', () => switchTab(currentTab === 'settings' ? settingsReturnTab : 'settings'));
   /* Іконки малюються один раз при старті; бейдж «Слова» потім оновлює updateNavBadge() */
   (function paintStaticIcons() {
     const set = (id, name) => { const el = document.getElementById(id); if (el) el.innerHTML = icon(name); };
     set('navIcoStudy', 'navStudy');
     set('navIcoProgress', 'navProgress');
     set('navIcoWords', 'navWords');
-    set('navIcoSettings', 'navSettings');
+    set('navIcoModes', 'navModes');
+    set('btnSettingsOpen', 'navSettings');
     set('btnSignOut', 'signOut');
     syncThemeButton();
   })();
