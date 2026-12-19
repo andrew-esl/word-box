@@ -672,7 +672,7 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
 .filter-btn { position: relative; width: 48px; height: 48px; }
 .filter-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-contrast); font-size: 0.68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .add-wrap { position: relative; flex-shrink: 0; }
-.add-btn { min-height: 48px; white-space: nowrap; }
+.add-btn { width: 48px; min-height: 48px; padding: 0; font-size: 1.5rem; line-height: 1; white-space: nowrap; }
 .add-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 12px 28px rgba(0,0,0,0.18); padding: 6px; display: flex; flex-direction: column; min-width: 190px; }
 .add-menu button { border: 0; background: transparent; text-align: left; padding: 12px 14px; min-height: 44px; border-radius: var(--radius); font: inherit; color: var(--text-main); cursor: pointer; }
 .add-menu button:hover { background: var(--bg-elevated); }
@@ -6520,9 +6520,9 @@ svg.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; f
         <span class="streak-pill plain">${state.words.length} ${ukPlural(state.words.length, 'слово', 'слова', 'слів')}</span>
       </div>
       <div class="words-bar">
-        <input type="search" id="inpWordSearch" class="input f-search" placeholder="Пошук слова або перекладу…" value="${escapeHtml(wordSearchQuery)}">
+        <input type="search" id="inpWordSearch" class="input f-search" placeholder="Пошук слів…" value="${escapeHtml(wordSearchQuery)}">
         <button type="button" class="icon-btn filter-btn" id="btnFilters" aria-label="Фільтри" title="Фільтри">${icon('filter')}<span class="filter-badge" ${activeExtra() ? '' : 'hidden'}>${activeExtra()}</span></button>
-        ${isTeacherUser() ? `<div class="add-wrap"><button type="button" class="btn btn-primary add-btn" id="btnAddMenu" aria-expanded="false">+ Додати</button>
+        ${isTeacherUser() ? `<div class="add-wrap"><button type="button" class="btn btn-primary add-btn" id="btnAddMenu" aria-expanded="false" aria-label="Додати слова" title="Додати слова">+</button>
           <div class="add-menu" id="addMenu" hidden>
             <button type="button" id="btnAddCode">З коду (JSON)</button>
             <button type="button" id="btnAddSingle">Одне слово</button>
