@@ -65,18 +65,15 @@ test('Вправи: не більше за ліміт, лише обрані ч�
   assert.equal(few.length, 6, 'форм менше, ніж ліміт — вправ стільки, скільки є');
 });
 
-test('Кнопка тренажера: завжди є, з лічильником дієслів', async () => {
+test('Кнопка тренажера: у «Практиці», з лічильником дієслів, неактивна без відмінювання', async () => {
   const a = await setup();
-  const html = () => { const el = a.el('x'); a.fn('renderWordsTab')(el); return el.innerHTML; };
+  const html = () => { const el = a.el('x'); a.fn('renderModesTab')(el); return el.innerHTML; };
+  assert.match(html(), /id="btnConjTrainer"[^>]*>.*Тренажер відмінювання.*<span class="mode-count">2 сл\.</s, 'кнопка є одразу, рахує всі дієслова з відмінюванням');
+  a.api.state.words.forEach(w => { w.conj = null; });
+  assert.match(html(), /id="btnConjTrainer" disabled/, 'немає відмінювання → кнопка неактивна');
   a.api.fn("(wordFilterPos = 'all')");
-  assert.match(html(), /id="btnConjTrainer"[^>]*>Тренажер відмінювання · 2</, 'кнопка є одразу, без фільтра «Дієслова»');
-  a.api.fn("(wordFilterPos = 'verb')");
-  assert.match(html(), /id="btnConjTrainer"[^>]*>Тренажер відмінювання · 2</);
-  a.api.fn("(wordFilterSrc = 'Рух')");
-  assert.match(html(), /Тренажер відмінювання · 1</, 'тема Рух → одне дієслово');
-  a.api.fn("(wordFilterSrc = 'Музика')");
-  a.api.state.words[0].conj = null;
-  assert.match(html(), /id="btnConjTrainer" disabled[^>]*>Тренажер відмінювання · 0</, 'немає відмінювання → кнопка неактивна');
+  const wordsEl = a.el('y'); a.fn('renderWordsTab')(wordsEl);
+  assert.equal(/btnConjTrainer/.test(wordsEl.innerHTML), false, 'у «Словах» кнопки тренажера більше немає');
 });
 
 function open(a, words) {

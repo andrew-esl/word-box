@@ -30,12 +30,12 @@ test('Рубежі: умова лишається підказкою (title), а
   assert.match(el.innerHTML, /title="1000 відповідей"/);
 });
 
-test('Слова: вигляд за замовчуванням розгорнутий, компактний вмикається налаштуванням', async () => {
+test('Слова: вигляд за замовчуванням компактний, розгорнутий вмикається налаштуванням', async () => {
   const a = await app(); await settle();
-  assert.equal(a.api.state.settings.wordsView, 'full');
-  assert.equal(a.fn('compactView')(), false);
-  a.api.state.settings.wordsView = 'compact';
+  assert.equal(a.api.state.settings.wordsView, 'compact');
   assert.equal(a.fn('compactView')(), true);
+  a.api.state.settings.wordsView = 'full';
+  assert.equal(a.fn('compactView')(), false);
 });
 
 test('Слова: перемикач має два стани з aria-pressed і мітками', async () => {

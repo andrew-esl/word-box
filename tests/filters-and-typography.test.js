@@ -69,44 +69,38 @@ test('Фільтри: пошук шукає і у французькому, і �
 });
 
 // ───────────── Лічильники у випадайках ─────────────
+// Лічильники частин мови і статусів показує аркуш «Фільтри» та смуга статусів; рахує їх tallyWords.
+function tally(app, f, except, keyFn) {
+  const m = app.fn('tallyWords')(app.api.state.words, f, except, keyFn);
+  return Object.fromEntries(m);
+}
+const F = (o = {}) => ({ status: 'all', pos: 'all', src: 'all', query: '', ...o });
+
 test('Частини мови: лічильники рахують лише обрану тему (баг зі скриншота)', async () => {
   const app = await appWith();
-  app.api.wordFilterSrc = 'Одяг';
-  const el = app.el('x');
-  app.fn('renderWordsTab')(el);
-  const opts = options(el.innerHTML, 'selFilterPos');
-  assert.ok(opts.some(o => /Дієслова \(1\)/.test(o)), `дієслів у темі «Одяг» рівно 1, а показано: ${opts.join(' | ')}`);
-  assert.ok(opts.some(o => /Іменники \(2\)/.test(o)), opts.join(' | '));
-  assert.ok(!opts.some(o => /Дієслова \(2\)/.test(o)), 'лічильник знову рахує весь словник');
+  const t = tally(app, F({ src: 'Одяг' }), 'pos', w => app.fn('posGroupId')(w.pos));
+  assert.equal(t.verb, 1, 'дієслів у темі «Одяг» рівно 1');
+  assert.equal(t.noun, 2);
 });
 
 test('Частини мови: без обраної теми рахується весь словник', async () => {
   const app = await appWith();
-  app.api.wordFilterSrc = 'all';
-  const el = app.el('x');
-  app.fn('renderWordsTab')(el);
-  const opts = options(el.innerHTML, 'selFilterPos');
-  assert.ok(opts.some(o => /Дієслова \(2\)/.test(o)), opts.join(' | '));
+  const t = tally(app, F(), 'pos', w => app.fn('posGroupId')(w.pos));
+  assert.equal(t.verb, 2);
 });
 
 test('Статуси: лічильники теж рахують лише поточну вибірку', async () => {
   const app = await appWith();
-  app.api.wordFilterSrc = 'Робота';
-  const el = app.el('x');
-  app.fn('renderWordsTab')(el);
-  const opts = options(el.innerHTML, 'selFilterStatus');
-  assert.ok(opts.some(o => /Усі статуси \(1\)/.test(o)), `у темі «Робота» одне слово, а показано: ${opts.join(' | ')}`);
+  const t = tally(app, F({ src: 'Робота' }), 'status', w => app.fn('getWordStatus')(w));
+  assert.equal(Object.values(t).reduce((a, b) => a + b, 0), 1, 'у темі «Робота» одне слово');
 });
 
-test('Частини мови: обраний фільтр не зникає при зміні теми, показує «(0)»', async () => {
+test('Частини мови: обраний фільтр не зникає при зміні теми', async () => {
   const app = await appWith();
   app.api.wordFilterPos = 'noun';
   app.api.wordFilterSrc = 'Робота';           // іменників тут немає
-  const el = app.el('x');
-  app.fn('renderWordsTab')(el);
+  app.fn('renderWordsTab')(app.el('x'));
   assert.equal(app.api.wordFilterPos, 'noun', 'вибір скинувся з-під пальця');
-  const opts = options(el.innerHTML, 'selFilterPos');
-  assert.ok(opts.some(o => /Іменники \(0\)/.test(o)), opts.join(' | '));
 });
 
 test('Частини мови: вибір скидається, лише якщо таких слів не лишилось у словнику взагалі', async () => {
@@ -120,10 +114,8 @@ test('Список і лічильники не можуть розійтися:
   const body = HTML.slice(HTML.indexOf('function renderWordsTab'), HTML.indexOf('function openModal'));
   assert.ok(/const filtered = state\.words\.filter\(w => wordPassesFilters\(w, f\)\)/.test(body),
     'список фільтрується власною копією умов');
-  assert.ok(/tallyWords\(state\.words, f, 'pos'/.test(body), 'лічильник частин мови не враховує решту фільтрів');
-  assert.ok(/tallyWords\(state\.words, f, 'status'/.test(body), 'лічильник статусів не враховує решту фільтрів');
-  assert.equal(/Усі статуси \(\$\{state\.words\.length\}\)/.test(HTML), false,
-    'повернувся лічильник статусів по всьому словнику');
+  assert.ok(/tallyWords\(state\.words, currentFilters\(\), 'pos'/.test(body), 'лічильник частин мови не враховує решту фільтрів');
+  assert.ok(/tallyWords\(state\.words, currentFilters\(\), 'status'/.test(body), 'лічильник статусів не враховує решту фільтрів');
 });
 
 // ───────────── Типографіка: мова не змінює оформлення ─────────────
@@ -157,42 +149,23 @@ test('Типографіка: значення у списку слів тієї
 });
 
 // ───────────── Порядок фільтрів: тема задає область, решта звужує всередині ─────────────
-test('Фільтри: порядок — пошук, тема, частина мови, статус', async () => {
+test('Фільтри: порядок — пошук, теми, смуга статусів', async () => {
   const app = await appWith();
   const el = app.el('x');
   app.fn('renderWordsTab')(el);
-  const bar = el.innerHTML.slice(el.innerHTML.indexOf('class="filters-bar"'));
-  const order = [...bar.matchAll(/id="(inpWordSearch|selFilterSrc|selFilterPos|selFilterStatus)"/g)].map(m => m[1]);
-  assert.deepEqual(order.slice(0, 4), ['inpWordSearch', 'selFilterSrc', 'selFilterPos', 'selFilterStatus']);
+  const h = el.innerHTML;
+  const at = s => h.indexOf(s);
+  assert.ok(at('id="inpWordSearch"') > -1 && at('id="inpWordSearch"') < at('class="topic-chips"'), 'пошук раніше за теми');
+  assert.ok(at('class="topic-chips"') < at('id="stStrip"'), 'теми раніше за смугу статусів');
+  assert.ok(at('id="btnFilters"') > at('id="inpWordSearch"'), 'кнопка фільтрів поруч із пошуком');
 });
 
-test('Теми: випадайок рахує слова, а не кількість тем', async () => {
+test('Теми: кожна тема є чіпом, плюс «Усі теми»', async () => {
   const app = await appWith();
   const el = app.el('x');
   app.fn('renderWordsTab')(el);
-  const opts = options(el.innerHTML, 'selFilterSrc');
-  assert.ok(opts.some(o => /Усі теми \(4\)/.test(o)), `4 слова всього, а показано: ${opts.join(' | ')}`);
-  assert.ok(opts.some(o => /Одяг \(3\)/.test(o)), opts.join(' | '));
-  assert.ok(opts.some(o => /Робота \(1\)/.test(o)), opts.join(' | '));
-});
-
-test('Теми: лічильники враховують обрану частину мови', async () => {
-  const app = await appWith();
-  app.api.wordFilterPos = 'verb';
-  const el = app.el('x');
-  app.fn('renderWordsTab')(el);
-  const opts = options(el.innerHTML, 'selFilterSrc');
-  assert.ok(opts.some(o => /Одяг \(1\)/.test(o)), `дієслово в темі «Одяг» одне, показано: ${opts.join(' | ')}`);
-  assert.ok(opts.some(o => /Робота \(1\)/.test(o)), opts.join(' | '));
-});
-
-test('Теми: тема лишається у списку, навіть якщо в ній нічого не підходить', async () => {
-  const app = await appWith();
-  app.api.wordFilterPos = 'noun';
-  const el = app.el('x');
-  app.fn('renderWordsTab')(el);
-  const opts = options(el.innerHTML, 'selFilterSrc');
-  assert.ok(opts.some(o => /Робота \(0\)/.test(o)), `тема має лишатись видимою з нулем: ${opts.join(' | ')}`);
+  const srcs = [...el.innerHTML.matchAll(/data-src="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(srcs, ['all', 'Одяг', 'Робота']);
 });
 
 // ───────────── Прогноз на 7 днів ─────────────

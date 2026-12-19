@@ -77,3 +77,26 @@ test('«Картки»: три оцінки, «Ще раз» повертає к
   }
   assert.equal(seen[2], first, 'після двох інших карток повертається та сама');
 });
+
+// ───────────── Свайп у «Картках» і нижня панель (відгук 19.12) ─────────────
+test('Нижня панель: звичайна, на всю ширину, не плаваюча капсула', () => {
+  assert.match(HTML, /\.nav-tabs \{ position: fixed; left: 0; right: 0; bottom: 0;[^}]*border-top: 1px solid var\(--border\)/);
+  assert.equal(/\.nav-tabs-inner \{[^}]*border-radius: var\(--radius-pill\)/.test(HTML), false, 'повернулась капсула');
+  assert.equal(/\.nav-tabs \{ background: transparent/.test(HTML), false);
+});
+
+test('«Слова»: додавання без випадного «+»: дві звичайні кнопки викладача', () => {
+  const src = HTML.slice(HTML.indexOf('function renderWordsTab'), HTML.indexOf('function openFilterSheet'));
+  assert.equal(/id="btnAddMenu"|id="addMenu"/.test(src), false, 'лишилось меню «+»');
+  assert.match(src, /id="btnAddCode"[^>]*>[^<]*з коду/);
+  assert.match(src, /id="btnAddSingle"[^>]*>[^<]*(Одне слово|\+ Слово)/);
+});
+
+test('Свайп: вправо — «Знаю» (good), вліво — «Ще раз» (again); кнопки і клавіші лишаються', () => {
+  const src = HTML.slice(HTML.indexOf('function attachSwipe'), HTML.indexOf('function known()'));
+  assert.match(src, /grade\(dir > 0 \? 'good' : 'again'\)/);
+  assert.match(src, /SWIPE_PX/);
+  assert.match(HTML, /e\.key === 'ArrowRight'[^;]*;\s*grade\('good'\)/);
+  assert.match(HTML, /e\.key === 'ArrowLeft'[^;]*;\s*grade\('again'\)/);
+  assert.match(HTML, /\.flash-card \{[^}]*touch-action: pan-y/, 'свайп не повинен блокувати вертикальну прокрутку');
+});
